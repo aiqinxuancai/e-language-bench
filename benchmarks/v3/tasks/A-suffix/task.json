@@ -1,0 +1,16 @@
+{
+  "id": "A-suffix",
+  "title": "删除最后一层扩展名",
+  "dimension": "A",
+  "difficulty": "L2",
+  "kind": "implementation",
+  "features": [
+    "left",
+    "find",
+    "length"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

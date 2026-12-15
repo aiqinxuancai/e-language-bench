@@ -1,0 +1,27 @@
+[
+  {
+    "group": "example",
+    "call": "_评测_输出 (到文本 (规范登录名 (“ ABC ”)))",
+    "expected": "<3>abc"
+  },
+  {
+    "group": "hidden",
+    "call": "_评测_输出 (到文本 (规范登录名 (“Ab中 C”)))",
+    "expected": "<6>ab中 c"
+  },
+  {
+    "group": "edge",
+    "call": "_评测_输出 (到文本 (规范登录名 (“”)))",
+    "expected": "<0>"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (规范登录名 (“X ”)))",
+    "expected": "<1>x"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (规范登录名 (“  A B  ”)))",
+    "expected": "<3>a b"
+  }
+]

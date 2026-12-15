@@ -1,0 +1,22 @@
+{
+  "id": "flow-04",
+  "title": "迭代求最大公约数",
+  "dimension": "C",
+  "difficulty": "L1",
+  "kind": "implementation",
+  "features": [
+    "while",
+    "mod",
+    "value"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": [
+    {
+      "id": "iterative",
+      "kind": "no_recursion",
+      "sub": "最大公约数"
+    }
+  ]
+}

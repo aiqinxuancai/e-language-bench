@@ -1,0 +1,28 @@
+{
+  "benchmark_version": "v3-deep",
+  "dataset": "benchmarks/v3/suite.json",
+  "base_url": "https://api.example.com/v1",
+  "protocol": "openai_responses",
+  "model": "your-model",
+  "reasoning_effort": "high",
+  "parallel_workers": 1,
+  "parallel_cases": 4,
+  "ide_workers": 2,
+  "samples_per_task": 1,
+  "authority": "ide",
+  "request_first_byte_timeout_seconds": 120,
+  "request_total_timeout_seconds": 300,
+  "retry_count": 2,
+  "tools": {
+    "e_packager": "D:/tools/e-packager.exe",
+    "template_root": "D:/tools/eproj",
+    "blackmoon_x86_dir": "D:/tools/BlackMoonModernCore/adapter",
+    "eide": "D:/tools/e5.6/e5.95.exe",
+    "autolinker_test": "D:/tools/AutoLinkerTest.exe",
+    "linker": "D:/tools/e5.6/linker/VC6Linker/bin/link.exe"
+  },
+  "compile_timeout_seconds": 120,
+  "ide_timeout_seconds": 150,
+  "temp_root": ".temp",
+  "sandbox": {"seconds": 5, "cpu_seconds": 5, "memory_mb": 256, "output_limit": 65536}
+}

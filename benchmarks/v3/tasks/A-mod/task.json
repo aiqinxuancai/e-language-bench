@@ -1,0 +1,15 @@
+{
+  "id": "A-mod",
+  "title": "数学模",
+  "dimension": "A",
+  "difficulty": "L2",
+  "kind": "implementation",
+  "features": [
+    "mod",
+    "branch"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

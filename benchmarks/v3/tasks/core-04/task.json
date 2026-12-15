@@ -1,0 +1,34 @@
+{
+  "id": "core-04",
+  "title": "键值文本解析",
+  "dimension": "A",
+  "difficulty": "L2",
+  "kind": "implementation",
+  "features": [
+    "find",
+    "trim",
+    "left",
+    "mid",
+    "ref"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": [
+    {
+      "id": "ref-1",
+      "kind": "param_attr",
+      "sub": "解析键值",
+      "index": 1,
+      "attr": "参考"
+    },
+    {
+      "id": "ref-2",
+      "kind": "param_attr",
+      "sub": "解析键值",
+      "index": 2,
+      "attr": "参考"
+    }
+  ],
+  "locals": ".局部变量 甲键, 文本型\n.局部变量 甲值, 文本型"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "fmt-04",
+  "title": "Win32 整数加法与回绕",
+  "dimension": "F",
+  "difficulty": "L1",
+  "kind": "program",
+  "features": [
+    "argv",
+    "overflow",
+    "int",
+    "value"
+  ],
+  "allowed_files": [
+    "src/程序集1.txt"
+  ],
+  "constraints": []
+}

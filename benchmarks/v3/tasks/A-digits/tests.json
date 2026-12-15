@@ -1,0 +1,32 @@
+[
+  {
+    "group": "example",
+    "call": "_评测_输出 (到文本 (解析前缀 (“100ok”)))",
+    "expected": "<3>100"
+  },
+  {
+    "group": "hidden",
+    "call": "_评测_输出 (到文本 (解析前缀 (“0193”)))",
+    "expected": "<3>193"
+  },
+  {
+    "group": "edge",
+    "call": "_评测_输出 (到文本 (解析前缀 (“”)))",
+    "expected": "<1>0"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (解析前缀 (“ 1”)))",
+    "expected": "<1>0"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (解析前缀 (“9x8”)))",
+    "expected": "<1>9"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (解析前缀 (“90909”)))",
+    "expected": "<5>90909"
+  }
+]

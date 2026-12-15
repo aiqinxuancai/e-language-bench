@@ -1,0 +1,2 @@
+# Suite fingerprints include raw source, fixture and expected-output bytes.
+benchmarks/v3/** -text whitespace=cr-at-eol

@@ -1,0 +1,16 @@
+{
+  "id": "G-predict1",
+  "title": "字节数与一基位置",
+  "dimension": "G",
+  "difficulty": "L1",
+  "kind": "prediction",
+  "features": [
+    "length",
+    "find",
+    "not_found"
+  ],
+  "allowed_files": [
+    "src/程序集1.txt"
+  ],
+  "constraints": []
+}

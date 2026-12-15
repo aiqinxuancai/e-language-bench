@@ -1,0 +1,26 @@
+{
+  "id": "E-grade",
+  "title": "成绩归档",
+  "dimension": "E",
+  "difficulty": "L1",
+  "kind": "modify",
+  "features": [
+    "cross_assembly",
+    "division",
+    "mod",
+    "branch"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": [
+    {
+      "kind": "unchanged_subs",
+      "file": "src/解答.txt",
+      "id": "scope",
+      "except": [
+        "评级"
+      ]
+    }
+  ]
+}

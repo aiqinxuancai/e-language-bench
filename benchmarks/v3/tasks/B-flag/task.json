@@ -1,0 +1,15 @@
+{
+  "id": "B-flag",
+  "title": "按位开关",
+  "dimension": "B",
+  "difficulty": "L1",
+  "kind": "implementation",
+  "features": [
+    "bit_xor",
+    "shift_left"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

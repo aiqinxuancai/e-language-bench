@@ -1,0 +1,32 @@
+[
+  {
+    "group": "example",
+    "call": "_评测_输出 (到文本 (加权校验 (“abc”)))",
+    "expected": "<2>88"
+  },
+  {
+    "group": "hidden",
+    "call": "_评测_输出 (到文本 (加权校验 (“AZ”)))",
+    "expected": "<3>245"
+  },
+  {
+    "group": "edge",
+    "call": "_评测_输出 (到文本 (加权校验 (“”)))",
+    "expected": "<1>0"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (加权校验 (“aaaa”)))",
+    "expected": "<3>217"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (加权校验 (“a Z”)))",
+    "expected": "<3>180"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (加权校验 (“123456789”)))",
+    "expected": "<3>186"
+  }
+]

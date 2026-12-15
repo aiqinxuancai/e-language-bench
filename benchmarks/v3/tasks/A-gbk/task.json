@@ -1,0 +1,17 @@
+{
+  "id": "A-gbk",
+  "title": "按 GBK 字符截取",
+  "dimension": "A",
+  "difficulty": "L3",
+  "kind": "implementation",
+  "features": [
+    "left",
+    "bytes",
+    "byte_index",
+    "while"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

@@ -1,0 +1,23 @@
+{
+  "id": "C-sort",
+  "title": "稳定排序返回原位置",
+  "dimension": "C",
+  "difficulty": "L3",
+  "kind": "implementation",
+  "features": [
+    "negative_step",
+    "count_loop",
+    "ascii"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": [
+    {
+      "kind": "forbid_command",
+      "id": "no-sort",
+      "sub": "*",
+      "command": "数组排序"
+    }
+  ]
+}

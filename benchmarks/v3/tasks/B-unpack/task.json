@@ -1,0 +1,15 @@
+{
+  "id": "B-unpack",
+  "title": "提取网络序八位段",
+  "dimension": "B",
+  "difficulty": "L2",
+  "kind": "implementation",
+  "features": [
+    "bit_and",
+    "shift_right"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

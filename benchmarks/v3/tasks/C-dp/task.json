@@ -1,0 +1,16 @@
+{
+  "id": "C-dp",
+  "title": "不可相邻取数",
+  "dimension": "C",
+  "difficulty": "L3",
+  "kind": "implementation",
+  "features": [
+    "ascii",
+    "count_loop",
+    "branch"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

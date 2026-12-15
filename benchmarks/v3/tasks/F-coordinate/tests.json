@@ -1,0 +1,32 @@
+[
+  {
+    "group": "example",
+    "call": "_评测_输出 (到文本 (横坐标 (65534)))",
+    "expected": "<2>-2"
+  },
+  {
+    "group": "hidden",
+    "call": "_评测_输出 (到文本 (横坐标 (65538)))",
+    "expected": "<1>2"
+  },
+  {
+    "group": "edge",
+    "call": "_评测_输出 (到文本 (横坐标 (0)))",
+    "expected": "<1>0"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (横坐标 (-1)))",
+    "expected": "<2>-1"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (横坐标 (98303)))",
+    "expected": "<5>32767"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (横坐标 (32768)))",
+    "expected": "<6>-32768"
+  }
+]

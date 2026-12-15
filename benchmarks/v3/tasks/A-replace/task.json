@@ -1,0 +1,14 @@
+{
+  "id": "A-replace",
+  "title": "限定替换次数",
+  "dimension": "A",
+  "difficulty": "L1",
+  "kind": "implementation",
+  "features": [
+    "replace"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

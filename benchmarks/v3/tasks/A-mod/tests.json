@@ -1,0 +1,32 @@
+[
+  {
+    "group": "example",
+    "call": "_评测_输出 (到文本 (非负余数 (17, 5)))",
+    "expected": "<1>2"
+  },
+  {
+    "group": "hidden",
+    "call": "_评测_输出 (到文本 (非负余数 (-17, 5)))",
+    "expected": "<1>3"
+  },
+  {
+    "group": "edge",
+    "call": "_评测_输出 (到文本 (非负余数 (0, 2)))",
+    "expected": "<1>0"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (非负余数 (-15, 5)))",
+    "expected": "<1>0"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (非负余数 (7, 1)))",
+    "expected": "<1>0"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (非负余数 (-1, 9)))",
+    "expected": "<1>8"
+  }
+]

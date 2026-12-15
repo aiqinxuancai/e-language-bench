@@ -1,0 +1,42 @@
+[
+  {
+    "group": "example",
+    "argv": [
+      "7",
+      "5"
+    ],
+    "expected": "12"
+  },
+  {
+    "group": "hidden",
+    "argv": [
+      "-9",
+      "4"
+    ],
+    "expected": "-5"
+  },
+  {
+    "group": "edge",
+    "argv": [
+      "0",
+      "0"
+    ],
+    "expected": "0"
+  },
+  {
+    "group": "adversarial",
+    "argv": [
+      "2147483647",
+      "1"
+    ],
+    "expected": "-2147483648"
+  },
+  {
+    "group": "adversarial",
+    "argv": [
+      "-2147483647",
+      "-2"
+    ],
+    "expected": "2147483647"
+  }
+]

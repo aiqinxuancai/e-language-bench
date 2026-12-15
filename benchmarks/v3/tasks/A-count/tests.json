@@ -1,0 +1,32 @@
+[
+  {
+    "group": "example",
+    "call": "_评测_输出 (到文本 (重叠计数 (“abcabc”, “bc”)))",
+    "expected": "<1>2"
+  },
+  {
+    "group": "hidden",
+    "call": "_评测_输出 (到文本 (重叠计数 (“abcabd”, “ab”)))",
+    "expected": "<1>2"
+  },
+  {
+    "group": "edge",
+    "call": "_评测_输出 (到文本 (重叠计数 (“abc”, “”)))",
+    "expected": "<1>0"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (重叠计数 (“aaaaa”, “aa”)))",
+    "expected": "<1>4"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (重叠计数 (“x”, “x”)))",
+    "expected": "<1>1"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (重叠计数 (“aAa”, “A”)))",
+    "expected": "<1>1"
+  }
+]

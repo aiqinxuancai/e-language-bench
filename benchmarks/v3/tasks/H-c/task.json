@@ -1,0 +1,16 @@
+{
+  "id": "H-c",
+  "title": "移植 C 校验和",
+  "dimension": "H",
+  "difficulty": "L3",
+  "kind": "migration",
+  "features": [
+    "ascii",
+    "count_loop",
+    "mod"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

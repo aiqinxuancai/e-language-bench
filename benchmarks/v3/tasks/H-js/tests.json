@@ -1,0 +1,32 @@
+[
+  {
+    "group": "example",
+    "call": "_评测_输出 (到文本 (首现顺序 (“abac”)))",
+    "expected": "<3>abc"
+  },
+  {
+    "group": "hidden",
+    "call": "_评测_输出 (到文本 (首现顺序 (“XxX”)))",
+    "expected": "<2>Xx"
+  },
+  {
+    "group": "edge",
+    "call": "_评测_输出 (到文本 (首现顺序 (“”)))",
+    "expected": "<0>"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (首现顺序 (“vvv”)))",
+    "expected": "<1>v"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (首现顺序 (“aBaCAB”)))",
+    "expected": "<4>aBCA"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (首现顺序 (“abcde”)))",
+    "expected": "<5>abcde"
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "id": "A-search",
+  "title": "首次分隔符的字节位置",
+  "dimension": "A",
+  "difficulty": "L1",
+  "kind": "implementation",
+  "features": [
+    "find",
+    "not_found",
+    "length"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

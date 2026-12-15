@@ -1,0 +1,15 @@
+{
+  "id": "A-normal",
+  "title": "规范化登录名",
+  "dimension": "A",
+  "difficulty": "L1",
+  "kind": "implementation",
+  "features": [
+    "case",
+    "trim"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

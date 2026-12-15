@@ -1,0 +1,17 @@
+{
+  "id": "C-backtrack",
+  "title": "目标子集计数",
+  "dimension": "C",
+  "difficulty": "L3",
+  "kind": "implementation",
+  "features": [
+    "recursion",
+    "right",
+    "ascii",
+    "length"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

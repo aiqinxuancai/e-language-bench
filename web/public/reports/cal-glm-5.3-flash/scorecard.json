@@ -1,0 +1,533 @@
+{
+  "run_status": "complete",
+  "total_score": 39.28632,
+  "expected_records": 162,
+  "completed_records": 162,
+  "infrastructure_failures": 0,
+  "pass_at_1": 0.37037,
+  "standard_error": 0.052625,
+  "ability": 60.61319,
+  "compile_rate": 0.36667,
+  "contract_failure_rate": 0.35185,
+  "divergence_count": 7,
+  "components": {
+    "functional": 24.55385,
+    "constraints": 7.01538,
+    "engineering": 3.52667
+  },
+  "dimensions": {
+    "A": 17.23647,
+    "B": 38.09524,
+    "C": 12.5,
+    "D": 16.66667,
+    "E": 61.11111,
+    "F": 48.89542,
+    "G": 91.66667,
+    "H": 26.57353
+  },
+  "difficulty": {
+    "L1": 35.31469,
+    "L2": 39.90441,
+    "L3": 40.80495
+  },
+  "reasons": {
+    "compile": 12,
+    "file_block": 1,
+    "invalid_json": 55,
+    "pack": 26,
+    "passed": 60,
+    "unexpected_text": 1,
+    "wrong_answer": 7
+  },
+  "observed_models": [
+    "glm-5.3-flash"
+  ],
+  "tasks": {
+    "flow-04": {
+      "title": "迭代求最大公约数",
+      "dimension": "C",
+      "difficulty": "L1",
+      "count": 3,
+      "divergences": 0,
+      "score": 0.0,
+      "pass_at_1": 0
+    },
+    "A-search": {
+      "title": "首次分隔符的字节位置",
+      "dimension": "A",
+      "difficulty": "L1",
+      "count": 3,
+      "divergences": 1,
+      "score": 0.0,
+      "pass_at_1": 0
+    },
+    "A-suffix": {
+      "title": "删除最后一层扩展名",
+      "dimension": "A",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 0.0,
+      "pass_at_1": 0
+    },
+    "A-replace": {
+      "title": "限定替换次数",
+      "dimension": "A",
+      "difficulty": "L1",
+      "count": 3,
+      "divergences": 0,
+      "score": 21.79487,
+      "pass_at_1": 0
+    },
+    "A-normal": {
+      "title": "规范化登录名",
+      "dimension": "A",
+      "difficulty": "L1",
+      "count": 3,
+      "divergences": 0,
+      "score": 66.66667,
+      "pass_at_1": 0.66667
+    },
+    "A-count": {
+      "title": "计算重叠命中次数",
+      "dimension": "A",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 33.33333,
+      "pass_at_1": 0.33333
+    },
+    "A-digits": {
+      "title": "前导十进制数字",
+      "dimension": "A",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 0.0,
+      "pass_at_1": 0
+    },
+    "A-gbk": {
+      "title": "按 GBK 字符截取",
+      "dimension": "A",
+      "difficulty": "L3",
+      "count": 3,
+      "divergences": 0,
+      "score": 0.0,
+      "pass_at_1": 0
+    },
+    "A-mod": {
+      "title": "数学模",
+      "dimension": "A",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 33.33333,
+      "pass_at_1": 0.33333
+    },
+    "core-04": {
+      "title": "键值文本解析",
+      "dimension": "A",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 0.0,
+      "pass_at_1": 0
+    },
+    "abs-04": {
+      "title": "整数数组稳定去重",
+      "dimension": "B",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 0.0,
+      "pass_at_1": 0
+    },
+    "repair-04": {
+      "title": "文本整数与字节集往返转换",
+      "dimension": "B",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 33.33333,
+      "pass_at_1": 0.33333
+    },
+    "B-flag": {
+      "title": "按位开关",
+      "dimension": "B",
+      "difficulty": "L1",
+      "count": 3,
+      "divergences": 0,
+      "score": 0.0,
+      "pass_at_1": 0
+    },
+    "B-pack": {
+      "title": "打包两个八位数",
+      "dimension": "B",
+      "difficulty": "L1",
+      "count": 3,
+      "divergences": 0,
+      "score": 66.66667,
+      "pass_at_1": 0.66667
+    },
+    "B-signed": {
+      "title": "符号扩展",
+      "dimension": "B",
+      "difficulty": "L1",
+      "count": 3,
+      "divergences": 0,
+      "score": 66.66667,
+      "pass_at_1": 0.66667
+    },
+    "B-unpack": {
+      "title": "提取网络序八位段",
+      "dimension": "B",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 33.33333,
+      "pass_at_1": 0.33333
+    },
+    "B-mask": {
+      "title": "保留低位并合并标志",
+      "dimension": "B",
+      "difficulty": "L3",
+      "count": 3,
+      "divergences": 0,
+      "score": 66.66667,
+      "pass_at_1": 0.66667
+    },
+    "F-le": {
+      "title": "小端寄存器解析",
+      "dimension": "F",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 1,
+      "score": 97.66667,
+      "pass_at_1": 1
+    },
+    "F-rgb": {
+      "title": "COLORREF 转换",
+      "dimension": "F",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 22.7451,
+      "pass_at_1": 0
+    },
+    "F-align": {
+      "title": "位图扫描行跨度",
+      "dimension": "F",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 1,
+      "score": 39.62745,
+      "pass_at_1": 0.33333
+    },
+    "F-coordinate": {
+      "title": "窗口消息坐标解码",
+      "dimension": "F",
+      "difficulty": "L3",
+      "count": 3,
+      "divergences": 0,
+      "score": 100.0,
+      "pass_at_1": 1
+    },
+    "H-floor": {
+      "title": "迁移 Python 地板除法",
+      "dimension": "H",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 1,
+      "score": 31.0,
+      "pass_at_1": 0.33333
+    },
+    "C-binary": {
+      "title": "重复元素的首位置",
+      "dimension": "C",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 0.0,
+      "pass_at_1": 0
+    },
+    "C-window": {
+      "title": "最长无重复数字段",
+      "dimension": "C",
+      "difficulty": "L3",
+      "count": 3,
+      "divergences": 0,
+      "score": 33.33333,
+      "pass_at_1": 0.33333
+    },
+    "C-brackets": {
+      "title": "括号配对深度",
+      "dimension": "C",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 0.0,
+      "pass_at_1": 0
+    },
+    "C-dp": {
+      "title": "不可相邻取数",
+      "dimension": "C",
+      "difficulty": "L3",
+      "count": 3,
+      "divergences": 0,
+      "score": 33.33333,
+      "pass_at_1": 0.33333
+    },
+    "C-csv": {
+      "title": "带引号的 CSV 列计数",
+      "dimension": "C",
+      "difficulty": "L3",
+      "count": 3,
+      "divergences": 0,
+      "score": 0.0,
+      "pass_at_1": 0
+    },
+    "C-backtrack": {
+      "title": "目标子集计数",
+      "dimension": "C",
+      "difficulty": "L3",
+      "count": 3,
+      "divergences": 1,
+      "score": 0.0,
+      "pass_at_1": 0
+    },
+    "C-sort": {
+      "title": "稳定排序返回原位置",
+      "dimension": "C",
+      "difficulty": "L3",
+      "count": 3,
+      "divergences": 1,
+      "score": 33.33333,
+      "pass_at_1": 0.33333
+    },
+    "D-sum": {
+      "title": "累计计数器",
+      "dimension": "D",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 66.66667,
+      "pass_at_1": 0.66667
+    },
+    "D-ledger": {
+      "title": "非负余额",
+      "dimension": "D",
+      "difficulty": "L3",
+      "count": 3,
+      "divergences": 1,
+      "score": 33.33333,
+      "pass_at_1": 0.33333
+    },
+    "D-peak": {
+      "title": "峰值对象",
+      "dimension": "D",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 0.0,
+      "pass_at_1": 0
+    },
+    "D-previous": {
+      "title": "延迟一拍",
+      "dimension": "D",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 0.0,
+      "pass_at_1": 0
+    },
+    "D-roll": {
+      "title": "滚动校验值",
+      "dimension": "D",
+      "difficulty": "L3",
+      "count": 3,
+      "divergences": 0,
+      "score": 0.0,
+      "pass_at_1": 0
+    },
+    "D-delta": {
+      "title": "有状态差分",
+      "dimension": "D",
+      "difficulty": "L3",
+      "count": 3,
+      "divergences": 0,
+      "score": 0.0,
+      "pass_at_1": 0
+    },
+    "E-shipping": {
+      "title": "阶梯运费",
+      "dimension": "E",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 100.0,
+      "pass_at_1": 1
+    },
+    "E-grade": {
+      "title": "成绩归档",
+      "dimension": "E",
+      "difficulty": "L1",
+      "count": 3,
+      "divergences": 0,
+      "score": 100.0,
+      "pass_at_1": 1
+    },
+    "E-stock": {
+      "title": "补货包装数",
+      "dimension": "E",
+      "difficulty": "L1",
+      "count": 3,
+      "divergences": 0,
+      "score": 0.0,
+      "pass_at_1": 0
+    },
+    "E-score": {
+      "title": "积分折算",
+      "dimension": "E",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 33.33333,
+      "pass_at_1": 0.33333
+    },
+    "E-charge": {
+      "title": "分段计费",
+      "dimension": "E",
+      "difficulty": "L3",
+      "count": 3,
+      "divergences": 0,
+      "score": 33.33333,
+      "pass_at_1": 0.33333
+    },
+    "E-clock": {
+      "title": "闰年月份",
+      "dimension": "E",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 100.0,
+      "pass_at_1": 1
+    },
+    "G-repair1": {
+      "title": "修复分页数",
+      "dimension": "G",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 100.0,
+      "pass_at_1": 1
+    },
+    "G-repair2": {
+      "title": "修复环形下标",
+      "dimension": "G",
+      "difficulty": "L3",
+      "count": 3,
+      "divergences": 0,
+      "score": 66.66667,
+      "pass_at_1": 0.66667
+    },
+    "G-repair3": {
+      "title": "修复折扣舍入",
+      "dimension": "G",
+      "difficulty": "L3",
+      "count": 3,
+      "divergences": 0,
+      "score": 100.0,
+      "pass_at_1": 1
+    },
+    "G-repair4": {
+      "title": "修复时间回绕",
+      "dimension": "G",
+      "difficulty": "L3",
+      "count": 3,
+      "divergences": 0,
+      "score": 100.0,
+      "pass_at_1": 1
+    },
+    "G-predict1": {
+      "title": "字节数与一基位置",
+      "dimension": "G",
+      "difficulty": "L1",
+      "count": 3,
+      "divergences": 0,
+      "score": 66.66667,
+      "pass_at_1": 0
+    },
+    "G-predict2": {
+      "title": "商与余数",
+      "dimension": "G",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 100.0,
+      "pass_at_1": 1
+    },
+    "G-predict3": {
+      "title": "字节顺序",
+      "dimension": "G",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 100.0,
+      "pass_at_1": 1
+    },
+    "G-predict4": {
+      "title": "循环边界与跳过",
+      "dimension": "G",
+      "difficulty": "L3",
+      "count": 3,
+      "divergences": 0,
+      "score": 100.0,
+      "pass_at_1": 1
+    },
+    "H-slice": {
+      "title": "迁移 Python 右切片",
+      "dimension": "H",
+      "difficulty": "L2",
+      "count": 3,
+      "divergences": 0,
+      "score": 33.33333,
+      "pass_at_1": 0.33333
+    },
+    "H-js": {
+      "title": "迁移 JavaScript 去重",
+      "dimension": "H",
+      "difficulty": "L3",
+      "count": 3,
+      "divergences": 0,
+      "score": 8.62745,
+      "pass_at_1": 0
+    },
+    "H-c": {
+      "title": "移植 C 校验和",
+      "dimension": "H",
+      "difficulty": "L3",
+      "count": 3,
+      "divergences": 0,
+      "score": 33.33333,
+      "pass_at_1": 0.33333
+    },
+    "fmt-04": {
+      "title": "Win32 整数加法与回绕",
+      "dimension": "F",
+      "difficulty": "L1",
+      "count": 3,
+      "divergences": 0,
+      "score": 0.0,
+      "pass_at_1": 0
+    },
+    "F-dpi": {
+      "title": "DPI 逻辑像素转换",
+      "dimension": "F",
+      "difficulty": "L3",
+      "count": 3,
+      "divergences": 0,
+      "score": 33.33333,
+      "pass_at_1": 0.33333
+    }
+  }
+}

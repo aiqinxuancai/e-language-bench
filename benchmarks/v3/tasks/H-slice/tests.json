@@ -1,0 +1,37 @@
+[
+  {
+    "group": "example",
+    "call": "_评测_输出 (到文本 (末段 (“hello”, 2)))",
+    "expected": "<2>lo"
+  },
+  {
+    "group": "hidden",
+    "call": "_评测_输出 (到文本 (末段 (“abc”, 9)))",
+    "expected": "<3>abc"
+  },
+  {
+    "group": "edge",
+    "call": "_评测_输出 (到文本 (末段 (“”, 1)))",
+    "expected": "<0>"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (末段 (“abc”, -1)))",
+    "expected": "<0>"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (末段 (“xyz”, 1)))",
+    "expected": "<1>z"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (末段 (“a”, 0)))",
+    "expected": "<0>"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (末段 (“xyz”, 3)))",
+    "expected": "<3>xyz"
+  }
+]

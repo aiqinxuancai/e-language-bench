@@ -1,0 +1,26 @@
+{
+  "id": "G-repair2",
+  "title": "修复环形下标",
+  "dimension": "G",
+  "difficulty": "L3",
+  "kind": "repair",
+  "features": [
+    "cross_assembly",
+    "division",
+    "mod",
+    "branch"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": [
+    {
+      "kind": "unchanged_subs",
+      "file": "src/解答.txt",
+      "id": "scope",
+      "except": [
+        "归一位置"
+      ]
+    }
+  ]
+}

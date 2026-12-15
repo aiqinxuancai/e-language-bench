@@ -1,0 +1,16 @@
+{
+  "id": "C-window",
+  "title": "最长无重复数字段",
+  "dimension": "C",
+  "difficulty": "L3",
+  "kind": "implementation",
+  "features": [
+    "count_loop",
+    "ascii",
+    "array"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

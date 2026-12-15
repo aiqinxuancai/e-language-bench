@@ -1,0 +1,23 @@
+{
+  "id": "C-binary",
+  "title": "重复元素的首位置",
+  "dimension": "C",
+  "difficulty": "L2",
+  "kind": "implementation",
+  "features": [
+    "ascii",
+    "length",
+    "while",
+    "division"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": [
+    {
+      "id": "iterative",
+      "kind": "no_recursion",
+      "sub": "左边界"
+    }
+  ]
+}

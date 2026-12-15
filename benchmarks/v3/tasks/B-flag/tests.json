@@ -1,0 +1,27 @@
+[
+  {
+    "group": "example",
+    "call": "_评测_输出 (到文本 (切换标记 (3, 1)))",
+    "expected": "<1>2"
+  },
+  {
+    "group": "hidden",
+    "call": "_评测_输出 (到文本 (切换标记 (17, 2)))",
+    "expected": "<2>19"
+  },
+  {
+    "group": "edge",
+    "call": "_评测_输出 (到文本 (切换标记 (0, 16)))",
+    "expected": "<5>32768"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (切换标记 (4, 3)))",
+    "expected": "<1>0"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (切换标记 (255, 4)))",
+    "expected": "<3>247"
+  }
+]

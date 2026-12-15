@@ -1,0 +1,32 @@
+[
+  {
+    "group": "example",
+    "call": "_评测_输出 (到文本 (设备像素 (20, 144)))",
+    "expected": "<2>30"
+  },
+  {
+    "group": "hidden",
+    "call": "_评测_输出 (到文本 (设备像素 (18, 120)))",
+    "expected": "<2>23"
+  },
+  {
+    "group": "edge",
+    "call": "_评测_输出 (到文本 (设备像素 (0, 96)))",
+    "expected": "<1>0"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (设备像素 (1, 144)))",
+    "expected": "<1>2"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (设备像素 (17, 192)))",
+    "expected": "<2>34"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (设备像素 (53, 120)))",
+    "expected": "<2>66"
+  }
+]

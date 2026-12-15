@@ -1,0 +1,15 @@
+{
+  "id": "F-coordinate",
+  "title": "窗口消息坐标解码",
+  "dimension": "F",
+  "difficulty": "L3",
+  "kind": "implementation",
+  "features": [
+    "bit_and",
+    "shift_right"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

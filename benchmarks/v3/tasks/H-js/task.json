@@ -1,0 +1,16 @@
+{
+  "id": "H-js",
+  "title": "迁移 JavaScript 去重",
+  "dimension": "H",
+  "difficulty": "L3",
+  "kind": "migration",
+  "features": [
+    "count_loop",
+    "find",
+    "mid"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

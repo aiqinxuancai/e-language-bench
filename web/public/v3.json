@@ -1,0 +1,747 @@
+{
+  "meta": {
+    "benchmarkVersion": "v3-deep",
+    "release": "v3.0-rc",
+    "latestResultAt": "2026-12-15T04:40:07.925233+00:00",
+    "taskCount": 54,
+    "samplesPerModel": 162,
+    "modelCount": 9,
+    "verifiedFeatures": 49,
+    "featureCount": 60,
+    "datasetSha256": "6dce1d889d308a311bf0cfd5d54ffe2924932ef74712e47d022ef00aaaf3823a",
+    "ePackagerVersion": "v1.2.31"
+  },
+  "categories": [
+    {
+      "key": "A",
+      "label": "核心库语义"
+    },
+    {
+      "key": "B",
+      "label": "类型与数据"
+    },
+    {
+      "key": "C",
+      "label": "算法与流程"
+    },
+    {
+      "key": "D",
+      "label": "面向对象"
+    },
+    {
+      "key": "E",
+      "label": "多文件工程"
+    },
+    {
+      "key": "F",
+      "label": "系统互操作"
+    },
+    {
+      "key": "G",
+      "label": "阅读与修复"
+    },
+    {
+      "key": "H",
+      "label": "跨语言迁移"
+    }
+  ],
+  "models": [
+    {
+      "model": "gpt-6.3-astra",
+      "provider": "aihub.dog",
+      "effort": "xhigh",
+      "total": 99.87037,
+      "compileRate": 1,
+      "passAt1": 1,
+      "error": 0.0,
+      "contractRate": 0,
+      "divergences": 11,
+      "components": {
+        "functional": 70.0,
+        "constraints": 20.0,
+        "engineering": 9.86
+      },
+      "difficulty": {
+        "L1": 100.0,
+        "L2": 99.80556,
+        "L3": 99.87719
+      },
+      "observedModels": [
+        "gpt-6.3-astra"
+      ],
+      "ability": 99.87037,
+      "emptyAnswers": 0,
+      "confirmedTokenLimitedEmpty": 0,
+      "reasons": {
+        "passed": 162
+      },
+      "categories": [
+        {
+          "key": "A",
+          "label": "核心库语义",
+          "score": 100.0
+        },
+        {
+          "key": "B",
+          "label": "类型与数据",
+          "score": 100.0
+        },
+        {
+          "key": "C",
+          "label": "算法与流程",
+          "score": 99.70833
+        },
+        {
+          "key": "D",
+          "label": "面向对象",
+          "score": 100.0
+        },
+        {
+          "key": "E",
+          "label": "多文件工程",
+          "score": 100.0
+        },
+        {
+          "key": "F",
+          "label": "系统互操作",
+          "score": 99.22222
+        },
+        {
+          "key": "G",
+          "label": "阅读与修复",
+          "score": 100.0
+        },
+        {
+          "key": "H",
+          "label": "跨语言迁移",
+          "score": 100.0
+        }
+      ],
+      "reportUrl": "reports/cal-gpt-6.3-astra/report.md",
+      "rank": 1
+    },
+    {
+      "model": "gemini-4-neon",
+      "provider": "Google",
+      "effort": "high",
+      "total": 98.14815,
+      "compileRate": 0.98,
+      "passAt1": 0.98148,
+      "error": 0.010488,
+      "contractRate": 0.00617,
+      "divergences": 4,
+      "components": {
+        "functional": 68.6,
+        "constraints": 19.6,
+        "engineering": 9.8
+      },
+      "difficulty": {
+        "L1": 96.9697,
+        "L2": 100.0,
+        "L3": 96.49123
+      },
+      "observedModels": [
+        "gemini-4-neon"
+      ],
+      "ability": 98.75776,
+      "emptyAnswers": 0,
+      "confirmedTokenLimitedEmpty": 0,
+      "reasons": {
+        "compile": 2,
+        "file_block": 1,
+        "passed": 159
+      },
+      "categories": [
+        {
+          "key": "A",
+          "label": "核心库语义",
+          "score": 96.2963
+        },
+        {
+          "key": "B",
+          "label": "类型与数据",
+          "score": 100.0
+        },
+        {
+          "key": "C",
+          "label": "算法与流程",
+          "score": 95.83333
+        },
+        {
+          "key": "D",
+          "label": "面向对象",
+          "score": 100.0
+        },
+        {
+          "key": "E",
+          "label": "多文件工程",
+          "score": 100.0
+        },
+        {
+          "key": "F",
+          "label": "系统互操作",
+          "score": 94.44444
+        },
+        {
+          "key": "G",
+          "label": "阅读与修复",
+          "score": 100.0
+        },
+        {
+          "key": "H",
+          "label": "跨语言迁移",
+          "score": 100.0
+        }
+      ],
+      "reportUrl": "reports/cal-gemini-4-neon/report.md",
+      "rank": 2
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "provider": "aihub.dog",
+      "effort": "xhigh",
+      "total": 97.62636,
+      "compileRate": 0.98,
+      "passAt1": 0.96914,
+      "error": 0.020226,
+      "contractRate": 0,
+      "divergences": 8,
+      "components": {
+        "functional": 68.27059,
+        "constraints": 19.50588,
+        "engineering": 9.66
+      },
+      "difficulty": {
+        "L1": 100.0,
+        "L2": 97.02778,
+        "L3": 97.00826
+      },
+      "observedModels": [
+        "gpt-6.2-sol"
+      ],
+      "ability": 97.62636,
+      "emptyAnswers": 0,
+      "confirmedTokenLimitedEmpty": 0,
+      "reasons": {
+        "compile": 3,
+        "invalid_gbk": 2,
+        "passed": 157
+      },
+      "categories": [
+        {
+          "key": "A",
+          "label": "核心库语义",
+          "score": 93.94336
+        },
+        {
+          "key": "B",
+          "label": "类型与数据",
+          "score": 95.2381
+        },
+        {
+          "key": "C",
+          "label": "算法与流程",
+          "score": 95.54167
+        },
+        {
+          "key": "D",
+          "label": "面向对象",
+          "score": 100.0
+        },
+        {
+          "key": "E",
+          "label": "多文件工程",
+          "score": 100.0
+        },
+        {
+          "key": "F",
+          "label": "系统互操作",
+          "score": 99.61111
+        },
+        {
+          "key": "G",
+          "label": "阅读与修复",
+          "score": 100.0
+        },
+        {
+          "key": "H",
+          "label": "跨语言迁移",
+          "score": 99.41667
+        }
+      ],
+      "reportUrl": "reports/cal-gpt-6.2-sol/report.md",
+      "rank": 3
+    },
+    {
+      "model": "gemini-4-hydrogen",
+      "provider": "Google",
+      "effort": "high",
+      "total": 96.15689,
+      "compileRate": 0.96667,
+      "passAt1": 0.95679,
+      "error": 0.017725,
+      "contractRate": 0,
+      "divergences": 7,
+      "components": {
+        "functional": 67.08808,
+        "constraints": 19.16802,
+        "engineering": 9.59333
+      },
+      "difficulty": {
+        "L1": 97.9021,
+        "L2": 97.06944,
+        "L3": 93.99381
+      },
+      "observedModels": [
+        "gemini-4-hydrogen"
+      ],
+      "ability": 96.15689,
+      "emptyAnswers": 0,
+      "confirmedTokenLimitedEmpty": 0,
+      "reasons": {
+        "compile": 5,
+        "passed": 155,
+        "wrong_answer": 2
+      },
+      "categories": [
+        {
+          "key": "A",
+          "label": "核心库语义",
+          "score": 93.73219
+        },
+        {
+          "key": "B",
+          "label": "类型与数据",
+          "score": 95.2381
+        },
+        {
+          "key": "C",
+          "label": "算法与流程",
+          "score": 85.56863
+        },
+        {
+          "key": "D",
+          "label": "面向对象",
+          "score": 100.0
+        },
+        {
+          "key": "E",
+          "label": "多文件工程",
+          "score": 99.61111
+        },
+        {
+          "key": "F",
+          "label": "系统互操作",
+          "score": 100.0
+        },
+        {
+          "key": "G",
+          "label": "阅读与修复",
+          "score": 100.0
+        },
+        {
+          "key": "H",
+          "label": "跨语言迁移",
+          "score": 100.0
+        }
+      ],
+      "reportUrl": "reports/cal-gemini-4-hydrogen/report.md",
+      "rank": 4
+    },
+    {
+      "model": "deepseek-flash",
+      "provider": "DeepSeek",
+      "effort": "max",
+      "total": 90.40632,
+      "compileRate": 0.91333,
+      "passAt1": 0.88272,
+      "error": 0.030724,
+      "contractRate": 0.01235,
+      "divergences": 11,
+      "components": {
+        "functional": 62.8902,
+        "constraints": 17.96863,
+        "engineering": 8.78
+      },
+      "difficulty": {
+        "L1": 86.91622,
+        "L2": 89.07435,
+        "L3": 94.10939
+      },
+      "observedModels": [
+        "deepseek-flash"
+      ],
+      "ability": 91.5364,
+      "emptyAnswers": 0,
+      "confirmedTokenLimitedEmpty": 0,
+      "reasons": {
+        "compile": 5,
+        "invalid_json": 2,
+        "pack": 5,
+        "passed": 143,
+        "restricted_command": 1,
+        "wrong_answer": 6
+      },
+      "categories": [
+        {
+          "key": "A",
+          "label": "核心库语义",
+          "score": 89.06318
+        },
+        {
+          "key": "B",
+          "label": "类型与数据",
+          "score": 94.90476
+        },
+        {
+          "key": "C",
+          "label": "算法与流程",
+          "score": 91.375
+        },
+        {
+          "key": "D",
+          "label": "面向对象",
+          "score": 94.44444
+        },
+        {
+          "key": "E",
+          "label": "多文件工程",
+          "score": 94.44444
+        },
+        {
+          "key": "F",
+          "label": "系统互操作",
+          "score": 72.49346
+        },
+        {
+          "key": "G",
+          "label": "阅读与修复",
+          "score": 95.66667
+        },
+        {
+          "key": "H",
+          "label": "跨语言迁移",
+          "score": 87.85294
+        }
+      ],
+      "reportUrl": "reports/cal-deepseek-flash/report.md",
+      "rank": 5
+    },
+    {
+      "model": "gemini-4-carbon",
+      "provider": "Google",
+      "effort": "high",
+      "total": 89.29012,
+      "compileRate": 0.89333,
+      "passAt1": 0.89506,
+      "error": 0.0303,
+      "contractRate": 0.09259,
+      "divergences": 8,
+      "components": {
+        "functional": 62.53333,
+        "constraints": 17.86667,
+        "engineering": 8.7
+      },
+      "difficulty": {
+        "L1": 78.78788,
+        "L2": 85.72222,
+        "L3": 99.87719
+      },
+      "observedModels": [
+        "gemini-4-carbon"
+      ],
+      "ability": 98.40136,
+      "emptyAnswers": 16,
+      "confirmedTokenLimitedEmpty": 3,
+      "reasons": {
+        "compile": 1,
+        "empty_answer": 15,
+        "passed": 145,
+        "wrong_answer": 1
+      },
+      "categories": [
+        {
+          "key": "A",
+          "label": "核心库语义",
+          "score": 81.48148
+        },
+        {
+          "key": "B",
+          "label": "类型与数据",
+          "score": 80.95238
+        },
+        {
+          "key": "C",
+          "label": "算法与流程",
+          "score": 86.91667
+        },
+        {
+          "key": "D",
+          "label": "面向对象",
+          "score": 100.0
+        },
+        {
+          "key": "E",
+          "label": "多文件工程",
+          "score": 100.0
+        },
+        {
+          "key": "F",
+          "label": "系统互操作",
+          "score": 82.16667
+        },
+        {
+          "key": "G",
+          "label": "阅读与修复",
+          "score": 95.83333
+        },
+        {
+          "key": "H",
+          "label": "跨语言迁移",
+          "score": 91.66667
+        }
+      ],
+      "reportUrl": "reports/cal-gemini-4-carbon/report.md",
+      "rank": 6
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "provider": "aihub.dog",
+      "effort": "xhigh",
+      "total": 83.85146,
+      "compileRate": 0.84,
+      "passAt1": 0.81481,
+      "error": 0.041952,
+      "contractRate": 0,
+      "divergences": 14,
+      "components": {
+        "functional": 57.59427,
+        "constraints": 16.56531,
+        "engineering": 8.4
+      },
+      "difficulty": {
+        "L1": 76.87509,
+        "L2": 85.31046,
+        "L3": 86.04747
+      },
+      "observedModels": [
+        "gpt-6.1-terra"
+      ],
+      "ability": 83.85146,
+      "emptyAnswers": 0,
+      "confirmedTokenLimitedEmpty": 0,
+      "reasons": {
+        "compile": 19,
+        "invalid_gbk": 3,
+        "pack": 5,
+        "passed": 132,
+        "wrong_answer": 3
+      },
+      "categories": [
+        {
+          "key": "A",
+          "label": "核心库语义",
+          "score": 79.31792
+        },
+        {
+          "key": "B",
+          "label": "类型与数据",
+          "score": 78.20728
+        },
+        {
+          "key": "C",
+          "label": "算法与流程",
+          "score": 79.16667
+        },
+        {
+          "key": "D",
+          "label": "面向对象",
+          "score": 88.88889
+        },
+        {
+          "key": "E",
+          "label": "多文件工程",
+          "score": 100.0
+        },
+        {
+          "key": "F",
+          "label": "系统互操作",
+          "score": 72.22222
+        },
+        {
+          "key": "G",
+          "label": "阅读与修复",
+          "score": 100.0
+        },
+        {
+          "key": "H",
+          "label": "跨语言迁移",
+          "score": 66.66667
+        }
+      ],
+      "reportUrl": "reports/cal-gpt-6.1-terra/report.md",
+      "rank": 7
+    },
+    {
+      "model": "glm-5.4",
+      "provider": "智谱",
+      "effort": "high",
+      "total": 61.57559,
+      "compileRate": 0.61333,
+      "passAt1": 0.59877,
+      "error": 0.049361,
+      "contractRate": 0.0679,
+      "divergences": 9,
+      "components": {
+        "functional": 42.01337,
+        "constraints": 12.04827,
+        "engineering": 5.77333
+      },
+      "difficulty": {
+        "L1": 56.86869,
+        "L2": 60.77614,
+        "L3": 65.31047
+      },
+      "observedModels": [
+        "glm-5.4"
+      ],
+      "ability": 66.06123,
+      "emptyAnswers": 0,
+      "confirmedTokenLimitedEmpty": 0,
+      "reasons": {
+        "compile": 7,
+        "invalid_json": 11,
+        "pack": 40,
+        "passed": 97,
+        "timeout": 1,
+        "wrong_answer": 6
+      },
+      "categories": [
+        {
+          "key": "A",
+          "label": "核心库语义",
+          "score": 59.0
+        },
+        {
+          "key": "B",
+          "label": "类型与数据",
+          "score": 66.66667
+        },
+        {
+          "key": "C",
+          "label": "算法与流程",
+          "score": 40.40278
+        },
+        {
+          "key": "D",
+          "label": "面向对象",
+          "score": 58.80342
+        },
+        {
+          "key": "E",
+          "label": "多文件工程",
+          "score": 76.94444
+        },
+        {
+          "key": "F",
+          "label": "系统互操作",
+          "score": 39.54902
+        },
+        {
+          "key": "G",
+          "label": "阅读与修复",
+          "score": 91.5
+        },
+        {
+          "key": "H",
+          "label": "跨语言迁移",
+          "score": 55.10294
+        }
+      ],
+      "reportUrl": "reports/cal-glm-5.4/report.md",
+      "rank": 8
+    },
+    {
+      "model": "glm-5.3-flash",
+      "provider": "智谱",
+      "effort": "high",
+      "total": 39.28632,
+      "compileRate": 0.36667,
+      "passAt1": 0.37037,
+      "error": 0.052625,
+      "contractRate": 0.35185,
+      "divergences": 7,
+      "components": {
+        "functional": 24.55385,
+        "constraints": 7.01538,
+        "engineering": 3.52667
+      },
+      "difficulty": {
+        "L1": 35.31469,
+        "L2": 39.90441,
+        "L3": 40.80495
+      },
+      "observedModels": [
+        "glm-5.3-flash"
+      ],
+      "ability": 60.61319,
+      "emptyAnswers": 0,
+      "confirmedTokenLimitedEmpty": 0,
+      "reasons": {
+        "compile": 12,
+        "file_block": 1,
+        "invalid_json": 55,
+        "pack": 26,
+        "passed": 60,
+        "unexpected_text": 1,
+        "wrong_answer": 7
+      },
+      "categories": [
+        {
+          "key": "A",
+          "label": "核心库语义",
+          "score": 17.23647
+        },
+        {
+          "key": "B",
+          "label": "类型与数据",
+          "score": 38.09524
+        },
+        {
+          "key": "C",
+          "label": "算法与流程",
+          "score": 12.5
+        },
+        {
+          "key": "D",
+          "label": "面向对象",
+          "score": 16.66667
+        },
+        {
+          "key": "E",
+          "label": "多文件工程",
+          "score": 61.11111
+        },
+        {
+          "key": "F",
+          "label": "系统互操作",
+          "score": 48.89542
+        },
+        {
+          "key": "G",
+          "label": "阅读与修复",
+          "score": 91.66667
+        },
+        {
+          "key": "H",
+          "label": "跨语言迁移",
+          "score": 26.57353
+        }
+      ],
+      "reportUrl": "reports/cal-glm-5.3-flash/report.md",
+      "rank": 9
+    }
+  ],
+  "incomplete": [],
+  "reviewCount": 7
+}

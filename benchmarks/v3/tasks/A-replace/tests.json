@@ -1,0 +1,27 @@
+[
+  {
+    "group": "example",
+    "call": "_评测_输出 (到文本 (替换前两处 (“a|b|c”)))",
+    "expected": "<5>a,b,c"
+  },
+  {
+    "group": "hidden",
+    "call": "_评测_输出 (到文本 (替换前两处 (“|末尾”)))",
+    "expected": "<5>,末尾"
+  },
+  {
+    "group": "edge",
+    "call": "_评测_输出 (到文本 (替换前两处 (“”)))",
+    "expected": "<0>"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (替换前两处 (“a|||b”)))",
+    "expected": "<5>a,,|b"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (替换前两处 (“||头|尾|”)))",
+    "expected": "<8>,,头|尾|"
+  }
+]

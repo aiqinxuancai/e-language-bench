@@ -1,0 +1,14 @@
+{
+  "id": "B-pack",
+  "title": "打包两个八位数",
+  "dimension": "B",
+  "difficulty": "L1",
+  "kind": "implementation",
+  "features": [
+    "value"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

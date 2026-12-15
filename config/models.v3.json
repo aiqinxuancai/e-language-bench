@@ -1,0 +1,11 @@
+[
+  {"model":"deepseek-flash","provider":"DeepSeek","base_url":"https://api.deepseek.com","protocol":"openai_chat","reasoning_effort":"max","key_file":"ds-key.txt"},
+  {"model":"glm-5.4","provider":"智谱","base_url":"https://open.bigmodel.cn/api/paas/v4","protocol":"openai_chat","reasoning_effort":"high","key_file":"glm-key.txt"},
+  {"model":"glm-5.3-flash","provider":"智谱","base_url":"https://open.bigmodel.cn/api/paas/v4","protocol":"openai_chat","reasoning_effort":"high","key_file":"glm-key.txt"},
+  {"model":"gpt-6.3-astra","provider":"aihub.dog","base_url":"https://aihub.dog/v1","protocol":"openai_responses","reasoning_effort":"xhigh","key_file":"aihub-key.txt"},
+  {"model":"gpt-6.2-sol","provider":"aihub.dog","base_url":"https://aihub.dog/v1","protocol":"openai_responses","reasoning_effort":"xhigh","key_file":"aihub-key.txt"},
+  {"model":"gpt-6.1-terra","provider":"aihub.dog","base_url":"https://aihub.dog/v1","protocol":"openai_responses","reasoning_effort":"xhigh","key_file":"aihub-key.txt"},
+  {"model":"gemini-4-carbon","provider":"Google","base_url":"https://generativelanguage.googleapis.com","protocol":"gemini_generate_content","reasoning_effort":"high","key_file":"gemini-key.txt"},
+  {"model":"gemini-4-neon","provider":"Google","base_url":"https://generativelanguage.googleapis.com","protocol":"gemini_generate_content","reasoning_effort":"high","key_file":"gemini-key.txt"},
+  {"model":"gemini-4-hydrogen","provider":"Google","base_url":"https://generativelanguage.googleapis.com","protocol":"gemini_generate_content","reasoning_effort":"high","key_file":"gemini-key.txt"}
+]

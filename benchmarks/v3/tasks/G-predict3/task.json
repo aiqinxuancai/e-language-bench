@@ -1,0 +1,15 @@
+{
+  "id": "G-predict3",
+  "title": "字节顺序",
+  "dimension": "G",
+  "difficulty": "L2",
+  "kind": "prediction",
+  "features": [
+    "byte_index",
+    "bytes"
+  ],
+  "allowed_files": [
+    "src/程序集1.txt"
+  ],
+  "constraints": []
+}

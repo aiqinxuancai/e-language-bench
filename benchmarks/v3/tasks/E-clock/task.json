@@ -1,0 +1,26 @@
+{
+  "id": "E-clock",
+  "title": "闰年月份",
+  "dimension": "E",
+  "difficulty": "L2",
+  "kind": "modify",
+  "features": [
+    "cross_assembly",
+    "division",
+    "mod",
+    "branch"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": [
+    {
+      "kind": "unchanged_subs",
+      "file": "src/解答.txt",
+      "id": "scope",
+      "except": [
+        "二月天数"
+      ]
+    }
+  ]
+}

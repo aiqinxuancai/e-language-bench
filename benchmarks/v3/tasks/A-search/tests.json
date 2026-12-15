@@ -1,0 +1,32 @@
+[
+  {
+    "group": "example",
+    "call": "_评测_输出 (到文本 (定位冒号 (“a:b”)))",
+    "expected": "<1>1"
+  },
+  {
+    "group": "hidden",
+    "call": "_评测_输出 (到文本 (定位冒号 (“中文:x”)))",
+    "expected": "<1>4"
+  },
+  {
+    "group": "edge",
+    "call": "_评测_输出 (到文本 (定位冒号 (“:”)))",
+    "expected": "<1>0"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (定位冒号 (“”)))",
+    "expected": "<2>-1"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (定位冒号 (“ab:c:d”)))",
+    "expected": "<1>2"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (定位冒号 (“无冒号”)))",
+    "expected": "<2>-1"
+  }
+]

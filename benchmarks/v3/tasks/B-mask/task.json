@@ -1,0 +1,15 @@
+{
+  "id": "B-mask",
+  "title": "保留低位并合并标志",
+  "dimension": "B",
+  "difficulty": "L3",
+  "kind": "implementation",
+  "features": [
+    "bit_and",
+    "bit_or"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

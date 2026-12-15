@@ -1,0 +1,26 @@
+{
+  "id": "E-stock",
+  "title": "补货包装数",
+  "dimension": "E",
+  "difficulty": "L1",
+  "kind": "modify",
+  "features": [
+    "cross_assembly",
+    "division",
+    "mod",
+    "branch"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": [
+    {
+      "kind": "unchanged_subs",
+      "file": "src/解答.txt",
+      "id": "scope",
+      "except": [
+        "补货箱数"
+      ]
+    }
+  ]
+}

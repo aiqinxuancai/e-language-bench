@@ -1,0 +1,15 @@
+{
+  "id": "H-slice",
+  "title": "迁移 Python 右切片",
+  "dimension": "H",
+  "difficulty": "L2",
+  "kind": "migration",
+  "features": [
+    "right",
+    "branch"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

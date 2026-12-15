@@ -6,11 +6,10 @@ import argparse
 import sys
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from elang_bench.cli import main as cli_main  # noqa: E402
+from elang_bench.cli import main as cli_main
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -26,6 +25,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--run-id")
     parser.add_argument("--tracks", choices=("raw",), default="raw")
     parser.add_argument("--workers", type=int)
+    parser.add_argument("--samples", type=int)
+    parser.add_argument("--models", type=Path)
+    parser.add_argument("--offline", action="store_true")
     parser.add_argument("--model")
     parser.add_argument("--base-url")
     parser.add_argument("--protocol")
@@ -45,6 +47,12 @@ def main(argv: list[str] | None = None) -> int:
             forwarded.extend(["--run-id", args.run_id])
         if args.workers is not None:
             forwarded.extend(["--workers", str(args.workers)])
+        if args.samples is not None:
+            forwarded.extend(["--samples", str(args.samples)])
+        if args.models:
+            forwarded.extend(["--models", str(args.models)])
+        if args.offline:
+            forwarded.append("--offline")
     return cli_main(forwarded)
 
 

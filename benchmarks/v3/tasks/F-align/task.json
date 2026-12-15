@@ -1,0 +1,14 @@
+{
+  "id": "F-align",
+  "title": "位图扫描行跨度",
+  "dimension": "F",
+  "difficulty": "L2",
+  "kind": "implementation",
+  "features": [
+    "division"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

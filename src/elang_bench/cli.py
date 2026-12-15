@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import sys
 from pathlib import Path
@@ -55,6 +56,11 @@ def command_report(root: Path, run_id: str, *, rescore: bool = False) -> int:
     run_root = root / "results" / run_id
     manifest_path = run_root / "manifest.json"
     manifest = load_json(manifest_path)
+    if manifest.get("benchmark_version") == "v3-deep":
+        from .v3 import report
+
+        print(json.dumps(report(run_root, rescore), ensure_ascii=False, indent=2))
+        return 0
     record_paths = sorted((run_root / "records").glob("*.json"))
     records = [load_json(path) for path in record_paths]
     if rescore:
@@ -78,10 +84,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--reasoning-effort", help="覆盖配置中的思考等级")
     subparsers = parser.add_subparsers(dest="command", required=True)
     subparsers.add_parser("check", help="检查本地工具链")
+    subparsers.add_parser("conformance", help="实测双工具链一致性")
+    verify_parser = subparsers.add_parser("task-verify", help="验证参考解、等价解和变异体")
+    verify_parser.add_argument("--task")
+    verify_parser.add_argument("--generate-expected", action="store_true")
     run_parser = subparsers.add_parser("run", help="执行基准")
     run_parser.add_argument("--run-id")
     run_parser.add_argument("--tracks", choices=("raw",), default="raw")
     run_parser.add_argument("--workers", type=int)
+    run_parser.add_argument("--samples", type=int)
+    run_parser.add_argument("--models", type=Path, help="批量评测的模型配置")
+    run_parser.add_argument("--offline", action="store_true", help="仅使用已保存的响应")
     report_parser = subparsers.add_parser("report", help="重新生成报告")
     report_parser.add_argument("run_id")
     report_parser.add_argument("--rescore", action="store_true", help="按当前评分规则重算记录")
@@ -94,6 +107,45 @@ def main(argv: list[str] | None = None) -> int:
             "Copy config/bench.example.json to config/bench.json first."
         )
     config = apply_overrides(load_config(args.config), args)
+    if config.get("benchmark_version") == "v3-deep":
+        from . import v3
+        from .conformance import conformance
+        from .taskverify import verify_suite
+        from .toolchain import Pipeline
+
+        try:
+            pipe = Pipeline(root, config)
+            if args.command == "check":
+                v3.check(pipe)
+            elif args.command == "conformance":
+                conformance(pipe)
+            elif args.command == "task-verify":
+                return 0 if verify_suite(pipe, args.task, args.generate_expected) else 1
+            else:
+                configs = [config | m for m in load_config(args.models)] if args.models else [config]
+                count = args.samples if args.samples is not None else config.get("samples_per_task", 1)
+                prefix = args.run_id or datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+                workers = args.workers if args.workers is not None else config.get("parallel_workers", 1)
+                if workers < 1 or count < 1:
+                    parser.error("workers and samples must be positive")
+                ok = v3.run_many(
+                    pipe,
+                    configs,
+                    count=count,
+                    prefix=prefix + "-",
+                    run_id=None if args.models else args.run_id,
+                    workers=workers,
+                    offline=args.offline,
+                )
+                return 0 if ok else 1
+        except (ValueError, OSError, RuntimeError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
+        return 0
+    if args.command in ("task-verify", "conformance") or (
+        args.command == "run" and (args.samples is not None or args.models or args.offline)
+    ):
+        parser.error("these options require benchmark_version v3-deep")
     if args.command == "check":
         return command_check(config)
     if args.command == "run":

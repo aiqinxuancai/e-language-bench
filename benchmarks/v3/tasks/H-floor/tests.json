@@ -1,0 +1,32 @@
+[
+  {
+    "group": "example",
+    "call": "_评测_输出 (到文本 (地板商 (8, 3)))",
+    "expected": "<1>2"
+  },
+  {
+    "group": "hidden",
+    "call": "_评测_输出 (到文本 (地板商 (-8, 3)))",
+    "expected": "<2>-3"
+  },
+  {
+    "group": "edge",
+    "call": "_评测_输出 (到文本 (地板商 (0, 2)))",
+    "expected": "<1>0"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (地板商 (-1, 5)))",
+    "expected": "<2>-1"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (地板商 (5, 8)))",
+    "expected": "<1>0"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (地板商 (-9, 3)))",
+    "expected": "<2>-3"
+  }
+]

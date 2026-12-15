@@ -1,0 +1,26 @@
+{
+  "id": "E-charge",
+  "title": "分段计费",
+  "dimension": "E",
+  "difficulty": "L3",
+  "kind": "modify",
+  "features": [
+    "cross_assembly",
+    "division",
+    "mod",
+    "branch"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": [
+    {
+      "kind": "unchanged_subs",
+      "file": "src/解答.txt",
+      "id": "scope",
+      "except": [
+        "计费"
+      ]
+    }
+  ]
+}

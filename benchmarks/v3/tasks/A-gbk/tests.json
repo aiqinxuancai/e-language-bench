@@ -1,0 +1,32 @@
+[
+  {
+    "group": "example",
+    "call": "_评测_输出 (到文本 (字符前缀 (“abc”, 2)))",
+    "expected": "<2>ab"
+  },
+  {
+    "group": "hidden",
+    "call": "_评测_输出 (到文本 (字符前缀 (“A中国B”, 2)))",
+    "expected": "<3>A中"
+  },
+  {
+    "group": "edge",
+    "call": "_评测_输出 (到文本 (字符前缀 (“文”, 0)))",
+    "expected": "<0>"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (字符前缀 (“中文”, 7)))",
+    "expected": "<4>中文"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (字符前缀 (“a”, -2)))",
+    "expected": "<0>"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (字符前缀 (“x中a”, 3)))",
+    "expected": "<4>x中a"
+  }
+]

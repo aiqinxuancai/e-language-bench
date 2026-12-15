@@ -1,0 +1,15 @@
+{
+  "id": "G-predict2",
+  "title": "商与余数",
+  "dimension": "G",
+  "difficulty": "L2",
+  "kind": "prediction",
+  "features": [
+    "division",
+    "mod"
+  ],
+  "allowed_files": [
+    "src/程序集1.txt"
+  ],
+  "constraints": []
+}

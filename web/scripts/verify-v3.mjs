@@ -1,0 +1,93 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readdir, readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+
+const sha256 = data => createHash("sha256").update(data).digest("hex");
+const hash = /^[0-9a-f]{64}$/;
+const json = async path => JSON.parse(await readFile(path, "utf8"));
+
+// Match Python tree_hash over the exact checked-out bytes, including GBK test outputs.
+async function fingerprint(root) {
+  const files = {};
+  async function visit(dir) {
+    for (const item of await readdir(resolve(root, dir), { withFileTypes: true })) {
+      const name = dir + item.name;
+      if (item.isDirectory()) await visit(name + "/");
+      else if (item.isFile()) files[name] = sha256(await readFile(resolve(root, name)));
+    }
+  }
+  await visit("");
+  return sha256("{" + Object.keys(files).sort().map(name =>
+    JSON.stringify(name) + ": " + JSON.stringify(files[name])).join(", ") + "}");
+}
+
+export async function verifyV3(root) {
+  const base = resolve(root,"web/public");
+  const {meta, models, categories, reviewCount} = await json(resolve(base,"v3.json"));
+  const probes = await json(resolve(base,"conformance.json"));
+  const calibration = await json(resolve(base,"calibration.json"));
+  const dataset = resolve(root,"benchmarks/v3");
+  const suite = await json(resolve(dataset,"suite.json"));
+  assert.equal(meta.benchmarkVersion, "v3-deep");
+  assert.equal(meta.release,suite.release);
+  assert.equal(meta.datasetSha256,await fingerprint(dataset),"V3 suite hash mismatch");
+  assert.equal(probes.probes_sha256,await fingerprint(resolve(dataset,"conformance")));
+  assert.equal(meta.verifiedFeatures,Object.values(probes.probes).filter(p=>p.status==="passed").length);
+  assert.equal(meta.featureCount,Object.keys(probes.probes).length);
+  assert.equal(meta.taskCount,suite.tasks.length);
+  assert.equal(meta.samplesPerModel,3*meta.taskCount);
+  assert.equal(meta.modelCount,models.length);
+  assert.equal(new Set(models.map(m=>m.model)).size,models.length);
+  assert.deepEqual(new Set(calibration.models),new Set(models.map(m=>m.model)));
+  assert.equal(reviewCount,calibration.tasks.filter(t=>t.flags.length).length);
+  if (models.length) assert.deepEqual(new Set(calibration.tasks.map(t=>t.id)),new Set(suite.tasks));
+  assert.match(meta.ePackagerVersion,/^v?\d+\.\d+\.\d+$/);
+  assert.deepEqual(categories.map(c=>c.key),[..."ABCDEFGH"]);
+  let conformanceHash;
+  for (const [index,model] of models.entries()) {
+    assert.equal(model.rank,index+1);
+    assert.ok(!index || model.total<=models[index-1].total);
+    assert.match(model.reportUrl,/^reports\/[a-zA-Z0-9][a-zA-Z0-9._-]*\/report\.md$/);
+    const folder = resolve(base,model.reportUrl,"..");
+    const manifest = await json(resolve(folder,"manifest.json"));
+    const card = await json(resolve(folder,"scorecard.json"));
+    assert.equal(manifest.benchmark_version,meta.benchmarkVersion);
+    assert.equal(manifest.dataset_version,meta.release);
+    assert.equal(manifest.dataset_sha256,meta.datasetSha256);
+    assert.equal(manifest.e_packager_version,meta.ePackagerVersion);
+    assert.equal(manifest.model,model.model);
+    assert.equal(manifest.provider,model.provider);
+    assert.equal(manifest.reasoning_effort,model.effort);
+    assert.equal(manifest.runtime_available,true);
+    assert.equal(manifest.authority,"ide");
+    assert.equal(manifest.samples_per_task,3);
+    assert.deepEqual(manifest.tracks,["raw"]);
+    assert.deepEqual(manifest.tasks,suite.tasks);
+    assert.deepEqual(manifest.tool_hashes,probes.identity.tool_hashes);
+    for (const key of ["e_packager","eide","adapter","autolinker","autolinker_test","krnln","krnln_static","linker"]) {
+      assert.match(manifest.tool_hashes[key],hash);
+    }
+    assert.match(manifest.conformance_hash,hash);
+    conformanceHash ??= manifest.conformance_hash;
+    assert.equal(manifest.conformance_hash,conformanceHash);
+    for(const field of ["base_url","linker","api_key","key_file"]) assert.ok(!(field in manifest));
+    assert.equal(card.run_status,"complete");
+    assert.equal(card.expected_records,meta.samplesPerModel);
+    assert.equal(card.completed_records,card.expected_records);
+    assert.equal(card.infrastructure_failures,0);
+    assert.deepEqual(Object.keys(card.tasks),suite.tasks);
+    for(const t of Object.values(card.tasks)) assert.equal(t.count,3);
+    assert.ok(Number.isFinite(card.total_score) && card.total_score>=0 && card.total_score<=100);
+    assert.equal(model.total,card.total_score);
+    assert.equal(model.passAt1,card.pass_at_1);
+    assert.equal(model.compileRate,card.compile_rate);
+    assert.equal(model.contractRate,card.contract_failure_rate);
+    assert.equal(model.divergences,card.divergence_count);
+    assert.deepEqual(model.difficulty,card.difficulty);
+    assert.deepEqual(model.components,card.components);
+    assert.deepEqual(model.categories,categories.map(c=>({...c,score:card.dimensions[c.key]})));
+    assert.ok((await readFile(resolve(base,model.reportUrl),"utf8")).includes(model.model));
+  }
+  console.log("Verified V3 dataset and "+models.length+" complete reports");
+}

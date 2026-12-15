@@ -1,0 +1,16 @@
+{
+  "id": "D-sum",
+  "title": "累计计数器",
+  "dimension": "D",
+  "difficulty": "L2",
+  "kind": "implementation",
+  "features": [
+    "class",
+    "value"
+  ],
+  "allowed_files": [
+    "src/采集器.txt"
+  ],
+  "constraints": [],
+  "locals": ".局部变量 一号, 采集器\n.局部变量 二号, 采集器"
+}

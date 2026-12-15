@@ -1,0 +1,16 @@
+{
+  "id": "C-brackets",
+  "title": "括号配对深度",
+  "dimension": "C",
+  "difficulty": "L2",
+  "kind": "implementation",
+  "features": [
+    "count_loop",
+    "ascii",
+    "branch"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

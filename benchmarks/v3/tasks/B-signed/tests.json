@@ -1,0 +1,32 @@
+[
+  {
+    "group": "example",
+    "call": "_评测_输出 (到文本 (扩展短数 (65535)))",
+    "expected": "<2>-1"
+  },
+  {
+    "group": "hidden",
+    "call": "_评测_输出 (到文本 (扩展短数 (42)))",
+    "expected": "<2>42"
+  },
+  {
+    "group": "edge",
+    "call": "_评测_输出 (到文本 (扩展短数 (0)))",
+    "expected": "<1>0"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (扩展短数 (65530)))",
+    "expected": "<2>-6"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (扩展短数 (32767)))",
+    "expected": "<5>32767"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (扩展短数 (32768)))",
+    "expected": "<6>-32768"
+  }
+]

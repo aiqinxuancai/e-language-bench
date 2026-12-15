@@ -1,0 +1,17 @@
+{
+  "id": "G-predict4",
+  "title": "循环边界与跳过",
+  "dimension": "G",
+  "difficulty": "L3",
+  "kind": "prediction",
+  "features": [
+    "negative_step",
+    "continue",
+    "mod",
+    "division"
+  ],
+  "allowed_files": [
+    "src/程序集1.txt"
+  ],
+  "constraints": []
+}

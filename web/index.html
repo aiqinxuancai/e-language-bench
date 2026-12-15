@@ -2,227 +2,61 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="由 e-packager 编译验证的易语言代码生成模型评分榜。" />
-    <meta name="theme-color" content="#f5f7f8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="在真实易语言 IDE 中检验模型生成的程序。对比各模型的功能得分、编译成功率、严格通过率和八维能力。" />
+    <meta name="theme-color" content="#f6f8fb" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>易语言模型基准 V2 · 编译验证评分</title>
+    <title>易语言模型基准 · E-Language Bench</title>
   </head>
   <body>
-    <div class="app-shell">
-      <header class="topbar">
-        <a class="brand" href="#leaderboard" aria-label="易语言模型基准首页">
-          <span class="brand-mark" aria-hidden="true">E</span>
-          <span>
-            <strong>e-language-bench</strong>
-            <small>Compiler-backed evaluation</small>
-          </span>
-        </a>
-        <div class="topbar-meta">
-          <span id="version-label" class="version-label">正在加载版本</span>
-          <a class="repo-link" href="https://github.com/aiqinxuancai/e-language-bench" target="_blank" rel="noreferrer">
-            <span data-lucide="git-fork" aria-hidden="true"></span>
-            <span>GitHub</span>
-            <span data-lucide="external-link" aria-hidden="true"></span>
-          </a>
-        </div>
-      </header>
-
-      <main>
-        <section class="intro-band" aria-labelledby="page-title">
-          <div class="intro-copy">
-            <p class="eyebrow">易语言代码生成 · Raw · pass@1</p>
-            <h1 id="page-title">易语言模型基准 V2</h1>
-            <p>固定使用 e-packager 1.2.7 编译验证。V1 已停止维护，成绩不计入本榜。</p>
-          </div>
-          <div class="leader-callout" aria-live="polite">
-            <span class="callout-label">当前最高分</span>
-            <strong id="leader-score">--</strong>
-            <span id="leader-name">正在载入结果</span>
-          </div>
-        </section>
-
-        <section class="toolchain-strip" aria-label="相关开源项目">
-          <a class="toolchain-item" href="https://github.com/aiqinxuancai/e-packager/releases/tag/v1.2.7" target="_blank" rel="noreferrer">
-            <span class="toolchain-icon" data-lucide="package-open" aria-hidden="true"></span>
-            <span class="toolchain-copy">
-              <span class="toolchain-heading"><strong>e-packager</strong><small>v1.2.7</small></span>
-              <span class="toolchain-description">将二进制易语言工程转换为可读、可修改并可验证回包的文本工作区。</span>
-            </span>
-            <span class="toolchain-link-icon" data-lucide="external-link" aria-hidden="true"></span>
-          </a>
-          <a class="toolchain-item" href="https://github.com/aiqinxuancai/e-packager/releases/tag/v1.2.7" target="_blank" rel="noreferrer">
-            <span class="toolchain-icon" data-lucide="square-terminal" aria-hidden="true"></span>
-            <span class="toolchain-copy">
-              <span class="toolchain-heading"><strong>e-packager compile</strong><small>V2 COMPILER</small></span>
-              <span class="toolchain-description">直接由 e-packager 完成工程编译并输出临时 EXE。</span>
-            </span>
-            <span class="toolchain-link-icon" data-lucide="external-link" aria-hidden="true"></span>
-          </a>
-        </section>
-
-        <nav class="view-tabs" aria-label="基准视图">
-          <button class="tab-button is-active" type="button" data-tab="leaderboard" aria-selected="true">
-            <span data-lucide="list-ordered" aria-hidden="true"></span>
-            总榜
-          </button>
-          <button class="tab-button" type="button" data-tab="scoring" aria-selected="false">
-            <span data-lucide="scale" aria-hidden="true"></span>
-            评分规则
-          </button>
-          <button class="tab-button" type="button" data-tab="matrix" aria-selected="false">
-            <span data-lucide="grid-3x3" aria-hidden="true"></span>
-            能力矩阵
-          </button>
+    <header>
+      <div class="frame bar">
+        <a class="brand" href="#leaderboard"><img width="34" height="34" src="/favicon.svg" alt="" />E-Language<span>Bench</span></a>
+        <nav aria-label="主要页面">
+          <a href="#leaderboard" data-tab="leaderboard">排行榜</a>
+          <a href="#matrix" data-tab="matrix">能力矩阵</a>
+          <a href="#scoring" data-tab="scoring">评测方法</a>
         </nav>
-
-        <section class="view-panel is-active" data-view="leaderboard" id="leaderboard" aria-labelledby="leaderboard-title">
-          <div class="section-heading">
-            <div>
-              <p class="section-kicker">Published results</p>
-              <h2 id="leaderboard-title">编译验证总榜</h2>
-            </div>
-            <p id="result-date" class="section-meta">结果加载中</p>
-          </div>
-
-          <div class="leaderboard-tools">
-            <div class="segmented-control" role="group" aria-label="排行榜排序">
-              <button class="segment is-active" type="button" data-sort="total">总分</button>
-              <button class="segment" type="button" data-sort="compileRate">编译率</button>
-            </div>
-            <label class="search-field">
-              <span data-lucide="search" aria-hidden="true"></span>
-              <span class="sr-only">筛选模型</span>
-              <input id="model-search" type="search" placeholder="筛选模型" autocomplete="off" />
-            </label>
-          </div>
-
-          <div class="table-shell">
-            <table class="leaderboard-table">
-              <thead>
-                <tr>
-                  <th scope="col" class="rank-column">#</th>
-                  <th scope="col">模型与思考等级</th>
-                  <th scope="col" class="number-column">总分</th>
-                  <th scope="col" class="number-column">有效格式</th>
-                  <th scope="col" class="number-column optional-column mobile-keep">编译率</th>
-                  <th scope="col" class="number-column optional-column">pass@1</th>
-                  <th scope="col" class="open-column"><span class="sr-only">详情</span></th>
-                </tr>
-              </thead>
-              <tbody id="leaderboard-body">
-                <tr class="loading-row"><td colspan="7">正在读取评分数据…</td></tr>
-              </tbody>
-            </table>
-            <div id="empty-state" class="empty-state" hidden>
-              <span data-lucide="search-x" aria-hidden="true"></span>
-              <strong>没有匹配的模型</strong>
-            </div>
-          </div>
-
-          <section class="format-gap-section" aria-labelledby="format-gap-title">
-            <div class="section-heading compact-heading">
-              <div>
-                <p class="section-kicker">Compile gate impact</p>
-                <h2 id="format-gap-title">结构正确，不等于可以编译</h2>
-              </div>
-              <p class="section-meta"><span class="legend-swatch precompile"></span>预编译结构 <span class="legend-swatch effective"></span>有效格式</p>
-            </div>
-            <div class="gap-summary" id="gap-summary"></div>
-            <div id="format-gap-chart" class="format-gap-chart" aria-label="各模型预编译结构分与有效格式分对照"></div>
-          </section>
-        </section>
-
-        <section class="view-panel" data-view="scoring" id="scoring" aria-labelledby="scoring-title" hidden>
-          <div class="section-heading">
-            <div>
-              <p class="section-kicker">v2 compile</p>
-              <h2 id="scoring-title">评分规则</h2>
-            </div>
-            <p class="section-meta">每题 100 分 · 仅编译成功后生效</p>
-          </div>
-
-          <div id="score-equation" class="score-equation"></div>
-
-          <div class="gate-flow" aria-label="评分验证流程">
-            <div><span>01</span><strong>严格响应</strong><small>JSON 与授权路径</small></div>
-            <span data-lucide="arrow-right" aria-hidden="true"></span>
-            <div><span>02</span><strong>工程回包</strong><small>e-packager</small></div>
-            <span data-lucide="arrow-right" aria-hidden="true"></span>
-              <div><span>03</span><strong>重开比对</strong><small>一致性检查</small></div>
-            <span data-lucide="arrow-right" aria-hidden="true"></span>
-            <div class="gate-node"><span>04</span><strong>真实编译</strong><small>失败则总分归零</small></div>
-            <span data-lucide="arrow-right" aria-hidden="true"></span>
-            <div><span>05</span><strong>隐藏语义</strong><small>静态断言</small></div>
-          </div>
-
-          <section class="format-breakdown" aria-labelledby="format-breakdown-title">
-            <div class="subsection-heading">
-              <h3 id="format-breakdown-title">预编译结构分 · 100</h3>
-              <p>用于定位格式问题；只有通过真实编译后才成为有效格式分。</p>
-            </div>
-            <div id="breakdown-bar" class="breakdown-bar" aria-hidden="true"></div>
-            <div id="breakdown-list" class="breakdown-list"></div>
-          </section>
-
-          <section class="rule-notes" aria-label="关键扣分规则">
-            <div>
-              <span data-lucide="package-x" aria-hidden="true"></span>
-              <strong>每次回包失败扣 15 分</strong>
-              <p>按实际 e-packager 回包失败次数累计，预编译结构分最低为 0。</p>
-            </div>
-            <div>
-              <span data-lucide="ban" aria-hidden="true"></span>
-              <strong>不能编译，总分为 0</strong>
-              <p>验证、回包、重开或 e-packager 编译失败，均触发编译硬门槛。</p>
-            </div>
-            <div>
-              <span data-lucide="cloud-off" aria-hidden="true"></span>
-              <strong>API 故障不计模型失败</strong>
-              <p>HTTP、限流与网络重试不参与格式扣分，也不会生成模型成绩。</p>
-            </div>
-          </section>
-        </section>
-
-        <section class="view-panel" data-view="matrix" id="matrix" aria-labelledby="matrix-title" hidden>
-          <div class="section-heading">
-            <div>
-              <p class="section-kicker">Category scores</p>
-              <h2 id="matrix-title">五类能力矩阵</h2>
-            </div>
-            <p class="section-meta">单元格为编译门槛后的实际得分</p>
-          </div>
-          <div class="matrix-shell">
-            <table class="matrix-table">
-              <thead id="matrix-head"></thead>
-              <tbody id="matrix-body"></tbody>
-            </table>
-            <p id="matrix-empty" class="empty-state" hidden>V2 暂无能力评分</p>
-          </div>
-        </section>
-      </main>
-
-      <footer>
-        <span>e-language-bench</span>
-        <span>e-packager · pass@1</span>
-        <a href="https://github.com/aiqinxuancai/e-language-bench" target="_blank" rel="noreferrer">审计源码与结果 <span data-lucide="arrow-up-right" aria-hidden="true"></span></a>
-      </footer>
-    </div>
-
-    <dialog id="model-dialog" class="model-dialog" aria-labelledby="dialog-title">
-      <div class="dialog-header">
-        <div>
-          <p id="dialog-rank" class="section-kicker"></p>
-          <h2 id="dialog-title"></h2>
-          <p id="dialog-effort" class="dialog-effort"></p>
-        </div>
-        <button class="icon-button" type="button" id="dialog-close" aria-label="关闭模型详情" title="关闭">
-          <span data-lucide="x" aria-hidden="true"></span>
-        </button>
+        <a class="repo" href="https://github.com/aiqinxuancai/e-language-bench" target="_blank" rel="noopener noreferrer" aria-label="GitHub 源码">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 .5A11.7 11.7 0 0 0 8.3 23.3c.6.1.8-.2.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.8 0-.7 0-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.4 1.2-3.2-.1-.4-.5-1.6.2-3.2 0 0 1-.3 3.3 1.2a11.6 11.6 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.3 2.8.2 3.2.8.8 1.2 1.9 1.2 3.2 0 4.5-2.8 5.5-5.4 5.8.5.4.8 1.1.8 2.2v3.2c0 .4.2.7.8.6A11.7 11.7 0 0 0 12 .5Z"/></svg>
+          <span>GitHub</span>
+        </a>
       </div>
-      <div id="dialog-body" class="dialog-body"></div>
+    </header>
+    <main class="frame">
+      <section class="intro">
+        <div>
+          <div class="eyebrow" id="version-label"></div>
+          <h1>易语言模型基准</h1>
+          <p id="subtitle"></p>
+        </div>
+        <div class="versions" role="group" aria-label="评测版本">
+          <button data-version="v3">V3 行为评测</button>
+          <button data-version="v2">V2 归档</button>
+        </div>
+      </section>
+      <div id="status" role="status">正在读取评测记录…</div>
+      <section data-view="leaderboard" hidden>
+        <div class="metrics" id="metrics"></div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>综合排名 <span id="count"></span></h2>
+            <label class="search"><i data-lucide="search"></i><input aria-label="搜索模型" placeholder="搜索模型或提供方" id="model-search" type="search"></label>
+          </div>
+          <div class="scroll"><table id="ranking"><thead></thead><tbody id="leaderboard-body"></tbody></table></div>
+          <p id="empty-state" hidden></p>
+          <div class="panel-foot" id="note"></div>
+        </div>
+        <section id="progress"></section>
+      </section>
+      <section class="panel" data-view="matrix" hidden></section>
+      <section data-view="scoring" hidden></section>
+    </main>
+    <footer class="frame"><span>E-Language Bench</span><span id="updated"></span></footer>
+    <dialog id="model-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-head"><h2 id="dialog-title"></h2><button aria-label="关闭详情" id="close"><i data-lucide="x"></i></button></div>
+      <div id="dialog-body"></div>
     </dialog>
-
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

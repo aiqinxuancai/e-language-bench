@@ -1,0 +1,17 @@
+{
+  "id": "A-count",
+  "title": "计算重叠命中次数",
+  "dimension": "A",
+  "difficulty": "L2",
+  "kind": "implementation",
+  "features": [
+    "length",
+    "find",
+    "while",
+    "break"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

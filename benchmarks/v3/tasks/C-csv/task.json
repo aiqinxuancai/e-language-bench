@@ -1,0 +1,16 @@
+{
+  "id": "C-csv",
+  "title": "带引号的 CSV 列计数",
+  "dimension": "C",
+  "difficulty": "L3",
+  "kind": "implementation",
+  "features": [
+    "ascii",
+    "count_loop",
+    "branch"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

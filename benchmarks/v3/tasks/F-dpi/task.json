@@ -1,0 +1,15 @@
+{
+  "id": "F-dpi",
+  "title": "DPI 逻辑像素转换",
+  "dimension": "F",
+  "difficulty": "L3",
+  "kind": "implementation",
+  "features": [
+    "value",
+    "public_sub"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

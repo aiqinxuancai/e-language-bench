@@ -1,0 +1,32 @@
+[
+  {
+    "group": "example",
+    "call": "_评测_输出 (到文本 (去扩展名 (“abc.txt”)))",
+    "expected": "<3>abc"
+  },
+  {
+    "group": "hidden",
+    "call": "_评测_输出 (到文本 (去扩展名 (“资料.tar.gz”)))",
+    "expected": "<8>资料.tar"
+  },
+  {
+    "group": "edge",
+    "call": "_评测_输出 (到文本 (去扩展名 (“.env”)))",
+    "expected": "<4>.env"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (去扩展名 (“a..b”)))",
+    "expected": "<2>a."
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (去扩展名 (“hello”)))",
+    "expected": "<5>hello"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (去扩展名 (“a.”)))",
+    "expected": "<1>a"
+  }
+]

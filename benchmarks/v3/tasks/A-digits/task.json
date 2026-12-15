@@ -1,0 +1,17 @@
+{
+  "id": "A-digits",
+  "title": "前导十进制数字",
+  "dimension": "A",
+  "difficulty": "L2",
+  "kind": "implementation",
+  "features": [
+    "ascii",
+    "length",
+    "count_loop",
+    "break"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

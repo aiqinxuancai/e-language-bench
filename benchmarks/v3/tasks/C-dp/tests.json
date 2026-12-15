@@ -1,0 +1,37 @@
+[
+  {
+    "group": "example",
+    "call": "_评测_输出 (到文本 (最大非邻和 (“1231”)))",
+    "expected": "<1>4"
+  },
+  {
+    "group": "hidden",
+    "call": "_评测_输出 (到文本 (最大非邻和 (“91821”)))",
+    "expected": "<2>18"
+  },
+  {
+    "group": "edge",
+    "call": "_评测_输出 (到文本 (最大非邻和 (“”)))",
+    "expected": "<1>0"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (最大非邻和 (“09”)))",
+    "expected": "<1>9"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (最大非邻和 (“111111”)))",
+    "expected": "<1>3"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (最大非邻和 (“123456789”)))",
+    "expected": "<2>25"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (最大非邻和 (“5595”)))",
+    "expected": "<2>14"
+  }
+]

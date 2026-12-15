@@ -1,0 +1,15 @@
+{
+  "id": "H-floor",
+  "title": "迁移 Python 地板除法",
+  "dimension": "H",
+  "difficulty": "L2",
+  "kind": "migration",
+  "features": [
+    "division",
+    "mod"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": []
+}

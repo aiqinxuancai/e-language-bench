@@ -1,0 +1,32 @@
+[
+  {
+    "group": "example",
+    "call": "_评测_输出 (到文本 (交换端序 (4660)))",
+    "expected": "<5>13330"
+  },
+  {
+    "group": "hidden",
+    "call": "_评测_输出 (到文本 (交换端序 (65280)))",
+    "expected": "<3>255"
+  },
+  {
+    "group": "edge",
+    "call": "_评测_输出 (到文本 (交换端序 (0)))",
+    "expected": "<1>0"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (交换端序 (65535)))",
+    "expected": "<5>65535"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (交换端序 (255)))",
+    "expected": "<5>65280"
+  },
+  {
+    "group": "adversarial",
+    "call": "_评测_输出 (到文本 (交换端序 (32768)))",
+    "expected": "<3>128"
+  }
+]

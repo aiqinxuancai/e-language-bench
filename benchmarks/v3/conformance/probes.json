@@ -1,0 +1,76 @@
+{
+  "console": {
+    "stdout": "“中文ABC”",
+    "argv": "参数表 [2]",
+    "linefeed": "“甲” ＋ 字符 (10) ＋ “乙”",
+    "crlf": "“甲” ＋ 字符 (13) ＋ 字符 (10) ＋ “乙”",
+    "newline_constant": "“甲” ＋ #换行符 ＋ “乙”",
+    "exit_mapping": "“完成”",
+    "pipe": "标准输入 (假)",
+    "stderr": "“诊断”"
+  },
+  "text": {
+    "length": "取文本长度 (“ABC易”) ",
+    "left": "取文本左边 (“中文A”, 2)",
+    "right": "取文本右边 (“A中文”, 2)",
+    "mid": "取文本中间 (“A中文”, 2, 2)",
+    "find": "寻找文本 (“ABCAB”, “AB”, 2, 假)",
+    "not_found": "寻找文本 (“中文”, “文A”, , 假)",
+    "split": "取数组成员数 (分段)",
+    "replace": "子文本替换 (“abcabc”, “a”, “A”, 1, 1, 假)",
+    "trim": "删首尾空 (“  中文 A  ”)",
+    "case": "到小写 (“AbC中文”)"
+  },
+  "number": {
+    "int": "到整数 (“12abc”)",
+    "numeric": "到数值 (“-3.25”)",
+    "round": "四舍五入 (2.5, 0)",
+    "floor": "取整 (-2.5)",
+    "abs": "取绝对值 (-2147)",
+    "division": "(-7) \\ 3",
+    "mod": "(-7) ％ 3",
+    "minint": "到文本 (-2147483648)",
+    "overflow": "到整数 (“2147483647”) ＋ 1"
+  },
+  "data": {
+    "array": "数列 [1]",
+    "count": "取数组成员数 (数列)",
+    "append": "数列 [2]",
+    "bytes": "取字节集长度 (到字节集 (“中文”))",
+    "byte_concat": "取字节集长度 ({ 1, 2 } ＋ { 3 })",
+    "int_bytes": "取字节集数据 (到字节集 (整数), #整数型, 1)",
+    "byte_slice": "取字节集长度 (取字节集中间 ({ 1, 2, 3 }, 2, 1))",
+    "resize": "取数组成员数 (矩阵)",
+    "multidim": "矩阵 [2] [1]",
+    "byte_index": "字节数据 [2]"
+  },
+  "flow": {
+    "count_loop": "计数",
+    "while": "前测",
+    "do_while": "后测",
+    "negative_step": "逆序",
+    "break": "中断",
+    "continue": "跳过",
+    "ref": "引用值",
+    "value": "原值",
+    "branch": "分支值"
+  },
+  "scope": {
+    "public_sub": "求和 (5, 6)",
+    "cross_assembly": "翻倍 (3)",
+    "assembly_var": "累加 (4) ＋ 累加 (5)",
+    "local": "局部 (7)",
+    "recursion": "阶乘 (5)",
+    "class": "对象.求值 (4)",
+    "struct": "记录.键值"
+  },
+  "interop": {
+    "bit_and": "位与 (13, 6)",
+    "bit_or": "位或 (8, 1)",
+    "bit_xor": "位异或 (5, 3)",
+    "shift_left": "左移 (3, 2)",
+    "shift_right": "右移 (-8, 2)",
+    "ascii": "取代码 (“ABC”, 2)",
+    "char": "字符 (65)"
+  }
+}

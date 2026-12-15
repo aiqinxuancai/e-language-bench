@@ -1,0 +1,369 @@
+{
+  "models": [
+    "deepseek-flash",
+    "glm-5.4",
+    "glm-5.3-flash",
+    "gpt-6.3-astra",
+    "gpt-6.2-sol",
+    "gpt-6.1-terra",
+    "gemini-4-carbon",
+    "gemini-4-neon",
+    "gemini-4-hydrogen"
+  ],
+  "tasks": [
+    {
+      "id": "flow-04",
+      "passAt1": 0.7037,
+      "correlation": 0.61989,
+      "flags": []
+    },
+    {
+      "id": "A-search",
+      "passAt1": 0.77778,
+      "correlation": 0.69209,
+      "flags": []
+    },
+    {
+      "id": "A-suffix",
+      "passAt1": 0.7037,
+      "correlation": 0.79129,
+      "flags": []
+    },
+    {
+      "id": "A-replace",
+      "passAt1": 0.81481,
+      "correlation": 0.62981,
+      "flags": []
+    },
+    {
+      "id": "A-normal",
+      "passAt1": 0.77778,
+      "correlation": 0.32745,
+      "flags": []
+    },
+    {
+      "id": "A-count",
+      "passAt1": 0.77778,
+      "correlation": 0.25935,
+      "flags": []
+    },
+    {
+      "id": "A-digits",
+      "passAt1": 0.74074,
+      "correlation": 0.84782,
+      "flags": []
+    },
+    {
+      "id": "A-gbk",
+      "passAt1": 0.55556,
+      "correlation": 0.4689,
+      "flags": []
+    },
+    {
+      "id": "A-mod",
+      "passAt1": 0.85185,
+      "correlation": 0.47184,
+      "flags": []
+    },
+    {
+      "id": "core-04",
+      "passAt1": 0.77778,
+      "correlation": 0.55582,
+      "flags": []
+    },
+    {
+      "id": "abs-04",
+      "passAt1": 0.7037,
+      "correlation": 0.54751,
+      "flags": []
+    },
+    {
+      "id": "repair-04",
+      "passAt1": 0.7037,
+      "correlation": 0.48663,
+      "flags": []
+    },
+    {
+      "id": "B-flag",
+      "passAt1": 0.85185,
+      "correlation": 0.68481,
+      "flags": []
+    },
+    {
+      "id": "B-pack",
+      "passAt1": 0.85185,
+      "correlation": 0.44207,
+      "flags": []
+    },
+    {
+      "id": "B-signed",
+      "passAt1": 0.92593,
+      "correlation": 0.49101,
+      "flags": []
+    },
+    {
+      "id": "B-unpack",
+      "passAt1": 0.81481,
+      "correlation": 0.54651,
+      "flags": []
+    },
+    {
+      "id": "B-mask",
+      "passAt1": 0.96296,
+      "correlation": 0.45245,
+      "flags": []
+    },
+    {
+      "id": "F-le",
+      "passAt1": 0.88889,
+      "correlation": 0.26195,
+      "flags": []
+    },
+    {
+      "id": "F-rgb",
+      "passAt1": 0.81481,
+      "correlation": 0.88226,
+      "flags": []
+    },
+    {
+      "id": "F-align",
+      "passAt1": 0.77778,
+      "correlation": 0.68502,
+      "flags": []
+    },
+    {
+      "id": "F-coordinate",
+      "passAt1": 0.96296,
+      "correlation": 0.2233,
+      "flags": []
+    },
+    {
+      "id": "H-floor",
+      "passAt1": 0.81481,
+      "correlation": 0.52507,
+      "flags": []
+    },
+    {
+      "id": "C-binary",
+      "passAt1": 0.66667,
+      "correlation": 0.5952,
+      "flags": []
+    },
+    {
+      "id": "C-window",
+      "passAt1": 0.74074,
+      "correlation": 0.40668,
+      "flags": []
+    },
+    {
+      "id": "C-brackets",
+      "passAt1": 0.77778,
+      "correlation": 0.69029,
+      "flags": []
+    },
+    {
+      "id": "C-dp",
+      "passAt1": 0.77778,
+      "correlation": 0.71628,
+      "flags": []
+    },
+    {
+      "id": "C-csv",
+      "passAt1": 0.74074,
+      "correlation": 0.82228,
+      "flags": []
+    },
+    {
+      "id": "C-backtrack",
+      "passAt1": 0.77778,
+      "correlation": 0.76519,
+      "flags": []
+    },
+    {
+      "id": "C-sort",
+      "passAt1": 0.88889,
+      "correlation": 0.68199,
+      "flags": []
+    },
+    {
+      "id": "D-sum",
+      "passAt1": 0.92593,
+      "correlation": 0.49101,
+      "flags": []
+    },
+    {
+      "id": "D-ledger",
+      "passAt1": 0.81481,
+      "correlation": 0.76764,
+      "flags": []
+    },
+    {
+      "id": "D-peak",
+      "passAt1": 0.85185,
+      "correlation": 0.84255,
+      "flags": []
+    },
+    {
+      "id": "D-previous",
+      "passAt1": 0.81481,
+      "correlation": 0.73717,
+      "flags": []
+    },
+    {
+      "id": "D-roll",
+      "passAt1": 0.74074,
+      "correlation": 0.77975,
+      "flags": []
+    },
+    {
+      "id": "D-delta",
+      "passAt1": 0.88889,
+      "correlation": 0.80871,
+      "flags": []
+    },
+    {
+      "id": "E-shipping",
+      "passAt1": 0.96296,
+      "correlation": 0.22298,
+      "flags": []
+    },
+    {
+      "id": "E-grade",
+      "passAt1": 0.96296,
+      "correlation": 0.2233,
+      "flags": []
+    },
+    {
+      "id": "E-stock",
+      "passAt1": 0.81481,
+      "correlation": 0.88213,
+      "flags": []
+    },
+    {
+      "id": "E-score",
+      "passAt1": 0.88889,
+      "correlation": 0.4997,
+      "flags": []
+    },
+    {
+      "id": "E-charge",
+      "passAt1": 0.92593,
+      "correlation": 0.64978,
+      "flags": []
+    },
+    {
+      "id": "E-clock",
+      "passAt1": 1,
+      "correlation": null,
+      "flags": [
+        "saturated"
+      ]
+    },
+    {
+      "id": "G-repair1",
+      "passAt1": 1,
+      "correlation": null,
+      "flags": [
+        "saturated"
+      ]
+    },
+    {
+      "id": "G-repair2",
+      "passAt1": 0.96296,
+      "correlation": 0.45245,
+      "flags": []
+    },
+    {
+      "id": "G-repair3",
+      "passAt1": 1,
+      "correlation": null,
+      "flags": [
+        "saturated"
+      ]
+    },
+    {
+      "id": "G-repair4",
+      "passAt1": 0.96296,
+      "correlation": -0.0703,
+      "flags": [
+        "low_correlation"
+      ]
+    },
+    {
+      "id": "G-predict1",
+      "passAt1": 0.77778,
+      "correlation": 0.92499,
+      "flags": []
+    },
+    {
+      "id": "G-predict2",
+      "passAt1": 0.96296,
+      "correlation": -0.05899,
+      "flags": [
+        "low_correlation"
+      ]
+    },
+    {
+      "id": "G-predict3",
+      "passAt1": 1,
+      "correlation": null,
+      "flags": [
+        "saturated"
+      ]
+    },
+    {
+      "id": "G-predict4",
+      "passAt1": 1,
+      "correlation": null,
+      "flags": [
+        "saturated"
+      ]
+    },
+    {
+      "id": "H-slice",
+      "passAt1": 0.81481,
+      "correlation": 0.765,
+      "flags": []
+    },
+    {
+      "id": "H-js",
+      "passAt1": 0.81481,
+      "correlation": 0.73791,
+      "flags": []
+    },
+    {
+      "id": "H-c",
+      "passAt1": 0.74074,
+      "correlation": 0.44687,
+      "flags": []
+    },
+    {
+      "id": "fmt-04",
+      "passAt1": 0.40741,
+      "correlation": 0.57057,
+      "flags": []
+    },
+    {
+      "id": "F-dpi",
+      "passAt1": 0.85185,
+      "correlation": 0.44218,
+      "flags": []
+    }
+  ],
+  "bestPassAt1": 1,
+  "medianPassAt1": 0.89506,
+  "review": {
+    "saturated": [
+      "E-clock",
+      "G-repair1",
+      "G-repair3",
+      "G-predict3",
+      "G-predict4"
+    ],
+    "zero_review": [],
+    "low_correlation": [
+      "G-repair4",
+      "G-predict2"
+    ]
+  }
+}

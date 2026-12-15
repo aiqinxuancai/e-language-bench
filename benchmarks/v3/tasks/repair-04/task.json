@@ -1,0 +1,33 @@
+{
+  "id": "repair-04",
+  "title": "文本整数与字节集往返转换",
+  "dimension": "B",
+  "difficulty": "L2",
+  "kind": "implementation",
+  "features": [
+    "bytes",
+    "int_bytes",
+    "ref",
+    "int"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": [
+    {
+      "id": "ref-1",
+      "kind": "param_attr",
+      "sub": "转换往返",
+      "index": 1,
+      "attr": "参考"
+    },
+    {
+      "id": "ref-2",
+      "kind": "param_attr",
+      "sub": "转换往返",
+      "index": 2,
+      "attr": "参考"
+    }
+  ],
+  "locals": ".局部变量 文本块, 字节集\n.局部变量 数字块, 字节集"
+}

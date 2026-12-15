@@ -1,0 +1,7 @@
+[
+  {
+    "group": "hidden",
+    "argv": [],
+    "expected": "-3\n-2\n2\n0"
+  }
+]

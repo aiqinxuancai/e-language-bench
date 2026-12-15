@@ -1,9 +1,11 @@
+import { verifyV3 } from "./verify-v3.mjs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const root = resolve(scriptDir, "../..");
+await verifyV3(root);
 const dataPath = resolve(root, "web/public/data.json");
 const reportsDir = resolve(root, "web/public/reports");
 const existing = JSON.parse(await readFile(dataPath, "utf8"));

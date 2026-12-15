@@ -1,0 +1,39 @@
+{
+  "id": "abs-04",
+  "title": "整数数组稳定去重",
+  "dimension": "B",
+  "difficulty": "L2",
+  "kind": "implementation",
+  "features": [
+    "array",
+    "count",
+    "append",
+    "ref",
+    "count_loop"
+  ],
+  "allowed_files": [
+    "src/解答.txt"
+  ],
+  "constraints": [
+    {
+      "id": "ref-1",
+      "kind": "param_attr",
+      "sub": "稳定去重",
+      "index": 1,
+      "attr": "参考"
+    },
+    {
+      "kind": "forbid_command",
+      "id": "no-sort",
+      "sub": "*",
+      "command": "数组排序"
+    },
+    {
+      "kind": "forbid_command",
+      "id": "no-text",
+      "sub": "*",
+      "command": "到文本"
+    }
+  ],
+  "locals": ".局部变量 输入, 整数型, , \"0\"\n.局部变量 输出, 整数型, , \"0\"\n.局部变量 i, 整数型"
+}
