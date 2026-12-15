@@ -9,7 +9,8 @@
     "verifiedFeatures": 49,
     "featureCount": 60,
     "datasetSha256": "6dce1d889d308a311bf0cfd5d54ffe2924932ef74712e47d022ef00aaaf3823a",
-    "ePackagerVersion": "v1.2.31"
+    "ePackagerVersion": "v1.2.31",
+    "priceDate": "2026-12-15"
   },
   "categories": [
     {
@@ -118,7 +119,25 @@
         }
       ],
       "reportUrl": "reports/cal-gpt-6.3-astra/report.md",
-      "rank": 1
+      "rank": 1,
+      "usage": {
+        "samples": 162,
+        "totalMs": 2261393,
+        "medianMs": 10171.5,
+        "p95Ms": 33092,
+        "tokenizer": "openai/gpt-oss-20b",
+        "estimatedInputTokens": 44205,
+        "estimatedVisibleTokens": 22222,
+        "currency": "USD",
+        "rates": [
+          {
+            "inputPerMillion": 8,
+            "outputPerMillion": 40,
+            "estimatedTextCost": 1.24252
+          }
+        ],
+        "reportedUsage": null
+      }
     },
     {
       "model": "gemini-4-neon",
@@ -194,7 +213,25 @@
         }
       ],
       "reportUrl": "reports/cal-gemini-4-neon/report.md",
-      "rank": 2
+      "rank": 2,
+      "usage": {
+        "samples": 162,
+        "totalMs": 3740650,
+        "medianMs": 16312.0,
+        "p95Ms": 53125,
+        "tokenizer": "google/gemma-4-E4B-it",
+        "estimatedInputTokens": 42447,
+        "estimatedVisibleTokens": 28747,
+        "currency": "USD",
+        "rates": [
+          {
+            "inputPerMillion": 3,
+            "outputPerMillion": 15,
+            "estimatedTextCost": 0.558546
+          }
+        ],
+        "reportedUsage": null
+      }
     },
     {
       "model": "gpt-6.2-sol",
@@ -270,7 +307,25 @@
         }
       ],
       "reportUrl": "reports/cal-gpt-6.2-sol/report.md",
-      "rank": 3
+      "rank": 3,
+      "usage": {
+        "samples": 162,
+        "totalMs": 3126838,
+        "medianMs": 12874.5,
+        "p95Ms": 56859,
+        "tokenizer": "openai/gpt-oss-20b",
+        "estimatedInputTokens": 44205,
+        "estimatedVisibleTokens": 24226,
+        "currency": "USD",
+        "rates": [
+          {
+            "inputPerMillion": 2,
+            "outputPerMillion": 10,
+            "estimatedTextCost": 0.33067
+          }
+        ],
+        "reportedUsage": null
+      }
     },
     {
       "model": "gemini-4-hydrogen",
@@ -346,7 +401,25 @@
         }
       ],
       "reportUrl": "reports/cal-gemini-4-hydrogen/report.md",
-      "rank": 4
+      "rank": 4,
+      "usage": {
+        "samples": 162,
+        "totalMs": 2298107,
+        "medianMs": 10046.0,
+        "p95Ms": 33047,
+        "tokenizer": "google/gemma-4-E4B-it",
+        "estimatedInputTokens": 42447,
+        "estimatedVisibleTokens": 26176,
+        "currency": "USD",
+        "rates": [
+          {
+            "inputPerMillion": 1.5,
+            "outputPerMillion": 7.5,
+            "estimatedTextCost": 0.2599905
+          }
+        ],
+        "reportedUsage": null
+      }
     },
     {
       "model": "deepseek-flash",
@@ -425,7 +498,30 @@
         }
       ],
       "reportUrl": "reports/cal-deepseek-flash/report.md",
-      "rank": 5
+      "rank": 5,
+      "usage": {
+        "samples": 162,
+        "totalMs": 2928909,
+        "medianMs": 12007.0,
+        "p95Ms": 39687,
+        "tokenizer": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+        "estimatedInputTokens": 40035,
+        "estimatedVisibleTokens": 25754,
+        "currency": "CNY",
+        "rates": [
+          {
+            "inputPerMillion": 1,
+            "outputPerMillion": 4,
+            "estimatedTextCost": 0.143051
+          },
+          {
+            "inputPerMillion": 2,
+            "outputPerMillion": 8,
+            "estimatedTextCost": 0.286102
+          }
+        ],
+        "reportedUsage": null
+      }
     },
     {
       "model": "gemini-4-carbon",
@@ -502,7 +598,34 @@
         }
       ],
       "reportUrl": "reports/cal-gemini-4-carbon/report.md",
-      "rank": 6
+      "rank": 6,
+      "usage": {
+        "samples": 162,
+        "totalMs": 15771810,
+        "medianMs": 96265.5,
+        "p95Ms": 184578,
+        "tokenizer": "google/gemma-4-E4B-it",
+        "estimatedInputTokens": 42447,
+        "estimatedVisibleTokens": 24975,
+        "currency": "USD",
+        "rates": [
+          {
+            "inputPerMillion": 4,
+            "outputPerMillion": 20,
+            "estimatedTextCost": 0.669288
+          }
+        ],
+        "reportedUsage": {
+          "samples": 26,
+          "totalTokens": 266574,
+          "thoughtTokens": 255037,
+          "emptySamples": 3,
+          "emptyThoughtTokens": 49152,
+          "candidateSamples": 23,
+          "candidateTokens": 3884,
+          "estimatedCandidateTokens": 4018
+        }
+      }
     },
     {
       "model": "gpt-6.1-terra",
@@ -580,7 +703,25 @@
         }
       ],
       "reportUrl": "reports/cal-gpt-6.1-terra/report.md",
-      "rank": 7
+      "rank": 7,
+      "usage": {
+        "samples": 162,
+        "totalMs": 2153066,
+        "medianMs": 9742.0,
+        "p95Ms": 37547,
+        "tokenizer": "openai/gpt-oss-20b",
+        "estimatedInputTokens": 44205,
+        "estimatedVisibleTokens": 23242,
+        "currency": "USD",
+        "rates": [
+          {
+            "inputPerMillion": 1,
+            "outputPerMillion": 5,
+            "estimatedTextCost": 0.160415
+          }
+        ],
+        "reportedUsage": null
+      }
     },
     {
       "model": "glm-5.4",
@@ -659,7 +800,25 @@
         }
       ],
       "reportUrl": "reports/cal-glm-5.4/report.md",
-      "rank": 8
+      "rank": 8,
+      "usage": {
+        "samples": 162,
+        "totalMs": 1038528,
+        "medianMs": 4437.5,
+        "p95Ms": 13219,
+        "tokenizer": "zai-org/GLM-5.3-Flash",
+        "estimatedInputTokens": 40740,
+        "estimatedVisibleTokens": 26433,
+        "currency": "CNY",
+        "rates": [
+          {
+            "inputPerMillion": 8,
+            "outputPerMillion": 28,
+            "estimatedTextCost": 1.066044
+          }
+        ],
+        "reportedUsage": null
+      }
     },
     {
       "model": "glm-5.3-flash",
@@ -739,7 +898,25 @@
         }
       ],
       "reportUrl": "reports/cal-glm-5.3-flash/report.md",
-      "rank": 9
+      "rank": 9,
+      "usage": {
+        "samples": 162,
+        "totalMs": 8115728,
+        "medianMs": 11734.5,
+        "p95Ms": 256202,
+        "tokenizer": "zai-org/GLM-5.3-Flash",
+        "estimatedInputTokens": 40740,
+        "estimatedVisibleTokens": 26516,
+        "currency": "CNY",
+        "rates": [
+          {
+            "inputPerMillion": 0.8,
+            "outputPerMillion": 2.8,
+            "estimatedTextCost": 0.1068368
+          }
+        ],
+        "reportedUsage": null
+      }
     }
   ],
   "incomplete": [],

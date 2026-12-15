@@ -122,12 +122,30 @@ dialog::backdrop{background:#0f1c375e;backdrop-filter:blur(4px)}
 .stats b{display:block;font-size:20px;margin-top:6px;color:var(--blue)}
 .breakdown{display:grid;grid-template-columns:100px 1fr 52px;align-items:center;gap:10px;padding:7px 0;color:#536382;font-size:13px}
 .breakdown .track{width:100%}.breakdown b{text-align:right;color:#14213d}
+#note a{color:var(--blue);font-weight:600}
+#usage-order{border:1px solid #dae2ee;border-radius:9px;background:white;color:#425574;font:inherit;font-size:13px;padding:9px;cursor:pointer}
+#usage-note{font-size:13px;padding:0 28px 19px}
+#usage-note strong,.usage-alert{color:#975316}
+#usage-table tr>*:first-child{text-align:left;padding-left:28px}
+#usage-table tr>*:last-child{padding-right:28px}
+#usage-table td{height:68px}
+#usage-table [data-label="文本估价"]{color:var(--blue)}
+#usage-method{margin-top:20px}
+.usage-stats{margin:12px 0}
+.usage-stats b{font-size:16px;overflow-wrap:anywhere}
 @media(max-width:1100px){
   .frame{width:94%} th,td{padding:0 10px}.field-4{display:none}
   .metric{padding:20px}.histogram{width:20%;right:15px;height:40px;bottom:48px;gap:3px}
   .bar{gap:32px}
 }
 @media(max-width:880px){
+  #usage-table thead{display:none}
+  #usage-table tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
+  #usage-table tr{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:14px 4px;background:white;padding:16px}
+  #usage-table tr:hover{background:#f6f9ff}
+  #usage-table tr td,#usage-table tr>*:first-child,#usage-table tr>*:last-child{height:auto;padding:0;border:0;text-align:left;font-size:13px}
+  #usage-table tr>*:first-child{grid-column:1/-1}
+  #usage-table td[data-label]::before{display:block;content:attr(data-label);color:var(--muted);font-size:11px;margin-bottom:4px}
   .field-3,.total .track,.histogram{display:none}
   .metric strong{font-size:29px}.metric{padding:17px}.metrics{gap:10px}
   .bar{gap:24px}nav{gap:20px}.brand{font-size:17px}.repo span{display:none}
@@ -135,9 +153,15 @@ dialog::backdrop{background:#0f1c375e;backdrop-filter:blur(4px)}
   #ranking tr>*:first-child{padding-left:15px;width:50px}
 }
 @media(max-width:700px){
+  #usage-table tbody{grid-template-columns:1fr}
+  #usage-table tr{grid-template-columns:1fr 1fr 1.22fr}
+  #usage-note{padding:0 16px 14px;font-size:12px}
+  #usage-order{font-size:12px;padding:7px 4px}
+  .stats.usage-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats.usage-stats b{font-size:14px}
   .frame{width:92%}.bar{height:auto;gap:0;flex-wrap:wrap;padding-top:16px}
   .brand img{height:30px;width:30px}
-  nav{width:100%;order:3;height:52px;justify-content:space-around;margin-top:6px}
+  nav{width:100%;order:3;height:52px;justify-content:space-around;margin-top:6px;gap:4px}
   .intro{padding-top:24px}
   .eyebrow{font-size:11px}.intro h1{margin:9px 0}.intro p{line-height:1.65}
   #status{gap:8px;margin:11px 0 18px;font-size:11px}#status span+span::before{margin-right:8px;height:9px}
@@ -163,6 +187,10 @@ dialog::backdrop{background:#0f1c375e;backdrop-filter:blur(4px)}
   .segments span{padding:9px 2px}
 }
 @media(max-width:400px){
+  nav{font-size:13px}
+  #usage-table tr{padding:14px;grid-template-columns:1fr 1fr 1.38fr}
+  #usage-table tr td[data-label]{font-size:12px}
+  .stats.usage-stats b{font-size:13px}
   #status span:last-child{display:none}
   #ranking tr>*:first-child{padding-left:6px;width:30px}
   #ranking .id{max-width:120px}

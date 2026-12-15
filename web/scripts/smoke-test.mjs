@@ -25,7 +25,7 @@ try {
     expect(await (await response).json()).toEqual(data);
     await expect(page.locator("#version-label")).toContainText("V3");
     await expect(page.locator("[data-version]")).toHaveCount(0);
-    for (const tab of ["leaderboard", "matrix", "scoring"]) {
+    for (const tab of ["leaderboard", "matrix", "usage", "scoring"]) {
       await page.locator(`[data-tab=${tab}]`).click();
       await expect(page.locator(`[data-view=${tab}]`)).toBeVisible();
       await expect(page.locator("body")).not.toContainText("V2");
@@ -33,6 +33,41 @@ try {
       await page.screenshot({path:resolve(out, `v3-${width}-${tab}.png`), fullPage:true});
     }
     expect(datasets).toEqual(["/v3.json"]);
+    await page.locator("[data-tab=usage]").click();
+    await expect(page.locator("#usage-note")).toContainText("实际总费用未知");
+    const usage = page.locator("#usage-body tr");
+    await expect(usage).toHaveCount(data.models.length);
+    await expect(page.locator("#usage-method .links a")).toHaveCount(4);
+    expect(await page.locator("#usage-table").evaluate(table =>
+      table.scrollWidth > table.parentElement.clientWidth ||
+      [...table.querySelectorAll("td")].some(td => td.scrollWidth > td.clientWidth + 1)
+    )).toBe(false);
+    for (const order of ["medianMs","p95Ms","totalMs","estimatedVisibleTokens","rank"]) {
+      await page.selectOption("#usage-order",order);
+      const value = m => order === "rank" ? m.rank : m.usage[order];
+      const sorted = data.models.toSorted((a,b) => value(a)-value(b) || a.rank-b.rank);
+      expect(await usage.locator(".id b").allTextContents()).toEqual(sorted.map(m=>m.model));
+    }
+    for (const m of data.models) {
+      const row = usage.nth(m.rank-1);
+      const u = m.usage;
+      await expect(row).toContainText(u.estimatedVisibleTokens.toLocaleString("zh-CN"));
+      await expect(row).toContainText((u.medianMs / 1000).toFixed(2)+" 秒");
+      for (const rate of u.rates) {
+        await expect(row).toContainText((u.currency==="USD"?"$":"¥")+rate.estimatedTextCost.toFixed(3));
+      }
+      if (u.reportedUsage || u.rates.length>1) {
+        await row.locator("button").click();
+        await expect(page.locator("#dialog-title")).toHaveText(m.model);
+        await expect(page.locator(".usage-stats")).toContainText("文本估价");
+        await expect(page.locator("#dialog-body")).toContainText(u.tokenizer.split("/")[1]);
+        if (u.reportedUsage) {
+          await expect(page.locator(".usage-alert")).toContainText(u.reportedUsage.thoughtTokens.toLocaleString("zh-CN"));
+        }
+        expect(await page.locator("#model-dialog").evaluate(el => el.scrollWidth > el.clientWidth)).toBe(false);
+        await page.keyboard.press("Escape");
+      }
+    }
     await page.locator("[data-tab=leaderboard]").click();
     const rows = page.locator("#leaderboard-body tr");
     await expect(rows).toHaveCount(data.models.length);

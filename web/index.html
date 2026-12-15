@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="在真实易语言 IDE 中检验模型生成的程序。对比各模型的功能得分、编译成功率、严格通过率和八维能力。" />
+    <meta name="description" content="在真实易语言 IDE 中检验模型生成的程序。对比各模型的功能得分、编译成功率、严格通过率、八维能力、请求耗时和文本费用估算。" />
     <meta name="theme-color" content="#f6f8fb" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>易语言模型基准 · E-Language Bench</title>
@@ -15,6 +15,7 @@
         <nav aria-label="主要页面">
           <a href="#leaderboard" data-tab="leaderboard">排行榜</a>
           <a href="#matrix" data-tab="matrix">能力矩阵</a>
+          <a href="#usage" data-tab="usage">费用与耗时</a>
           <a href="#scoring" data-tab="scoring">评测方法</a>
         </nav>
         <a class="repo" href="https://github.com/aiqinxuancai/e-language-bench" target="_blank" rel="noopener noreferrer" aria-label="GitHub 源码">
@@ -44,6 +45,27 @@
         <section id="progress"></section>
       </section>
       <section class="panel" data-view="matrix" hidden></section>
+      <section data-view="usage" hidden>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>费用与耗时</h2>
+            <select id="usage-order" aria-label="对比排序">
+              <option value="medianMs">中位耗时从短到长</option>
+              <option value="p95Ms">P95 耗时从短到长</option>
+              <option value="totalMs">累计耗时从短到长</option>
+              <option value="estimatedVisibleTokens">正文 token 从少到多</option>
+              <option value="rank">按综合排名</option>
+            </select>
+          </div>
+          <p id="usage-note"></p>
+          <table id="usage-table">
+            <thead><tr><th>模型</th><th>输入 token</th><th>正文 token</th><th>文本估价</th><th>中位耗时</th><th>P95 耗时</th><th>累计耗时</th></tr></thead>
+            <tbody id="usage-body"></tbody>
+          </table>
+          <div class="panel-foot"><i data-lucide="info"></i>点击模型查看单价、平均耗时和分词器。人民币与美元分别计价，DeepSeek 列出闲时至高峰的价格区间。</div>
+        </div>
+        <article id="usage-method" class="panel method"></article>
+      </section>
       <section data-view="scoring" hidden></section>
     </main>
     <footer class="frame"><span>E-Language Bench</span><span id="updated"></span></footer>

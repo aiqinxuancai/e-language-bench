@@ -7,6 +7,33 @@ const sha256 = data => createHash("sha256").update(data).digest("hex");
 const hash = /^[0-9a-f]{64}$/;
 const json = async path => JSON.parse(await readFile(path, "utf8"));
 
+function verifyUsage({model,usage:u,emptyAnswers}, meta) {
+  assert.ok(u, "Missing usage snapshot. Run scripts/export_usage.py on the archived responses.");
+  assert.equal(u.samples,meta.samplesPerModel);
+  assert.match(u.tokenizer,/^[\w.-]+\/[\w.-]+$/);
+  assert.ok(Number.isSafeInteger(u.totalMs) && u.totalMs>0);
+  assert.ok(Number.isSafeInteger(u.p95Ms) && u.p95Ms<=u.totalMs);
+  assert.ok(Number.isFinite(u.medianMs) && u.medianMs>=0 && u.medianMs<=u.p95Ms);
+  assert.equal(u.currency,/^(glm|deepseek)-/.test(model) ? "CNY" : "USD");
+  assert.ok(Number.isSafeInteger(u.estimatedInputTokens) && u.estimatedInputTokens>0);
+  assert.ok(Number.isSafeInteger(u.estimatedVisibleTokens) && u.estimatedVisibleTokens>=0);
+  assert.equal(u.rates.length,model==="deepseek-flash" ? 2 : 1);
+  for (const r of u.rates) {
+    assert.ok(Number.isFinite(r.inputPerMillion) && r.inputPerMillion>0);
+    assert.ok(Number.isFinite(r.outputPerMillion) && r.outputPerMillion>0);
+    const cost = (u.estimatedInputTokens*r.inputPerMillion + u.estimatedVisibleTokens*r.outputPerMillion)/1e6;
+    assert.ok(Math.abs(r.estimatedTextCost-cost)<1e-8, model+" text cost mismatch");
+  }
+  const r=u.reportedUsage;
+  if (r!==null) {
+    for(const value of Object.values(r)) assert.ok(Number.isSafeInteger(value) && value>=0);
+    assert.ok(r.samples>0 && r.samples<=u.samples);
+    assert.ok(r.emptySamples<=emptyAnswers && r.emptySamples<=r.samples && r.candidateSamples<=r.samples);
+    assert.ok(r.emptyThoughtTokens<=r.thoughtTokens && r.thoughtTokens+r.candidateTokens<=r.totalTokens);
+    assert.ok(r.estimatedCandidateTokens<=u.estimatedVisibleTokens);
+  }
+}
+
 // Match Python tree_hash over the exact checked-out bytes, including GBK test outputs.
 async function fingerprint(root) {
   const files = {};
@@ -41,6 +68,7 @@ export async function verifyV3(root) {
   assert.equal(meta.taskCount,suite.tasks.length);
   assert.equal(meta.samplesPerModel,3*meta.taskCount);
   assert.equal(meta.modelCount,models.length);
+  if (models.length) assert.match(meta.priceDate ?? "",/^\d{4}-\d{2}-\d{2}$/, "Missing usage pricing date");
   assert.equal(new Set(models.map(m=>m.model)).size,models.length);
   assert.deepEqual(new Set(calibration.models),new Set(models.map(m=>m.model)));
   assert.equal(reviewCount,calibration.tasks.filter(t=>t.flags.length).length);
@@ -49,6 +77,7 @@ export async function verifyV3(root) {
   assert.deepEqual(categories.map(c=>c.key),[..."ABCDEFGH"]);
   let conformanceHash;
   for (const [index,model] of models.entries()) {
+    verifyUsage(model,meta);
     assert.equal(model.rank,index+1);
     assert.ok(!index || model.total<=models[index-1].total);
     assert.match(model.reportUrl,/^reports\/[a-zA-Z0-9][a-zA-Z0-9._-]*\/report\.md$/);

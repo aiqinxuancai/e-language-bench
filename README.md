@@ -1,6 +1,6 @@
 # E-Language Bench · 易语言模型基准
 
-[在线排行榜](https://e-language-bench.apptest.dev/) · [评测方法](https://e-language-bench.apptest.dev/#scoring) · [V3 校准报告](docs/v3-calibration.md) · [设计文档](docs/v3-deep-benchmark-plan.md)
+[在线排行榜](https://e-language-bench.apptest.dev/) · [费用与耗时](https://e-language-bench.apptest.dev/#usage) · [评测方法](https://e-language-bench.apptest.dev/#scoring) · [V3 校准报告](docs/v3-calibration.md) · [设计文档](docs/v3-deep-benchmark-plan.md)
 
 V3 评测模型写出的易语言程序能否在真实 IDE 中编译、运行并给出正确答案。每题先用参考解、等价解和错误变体校验测试本身。网站仅展示当前候选题库的校准结果。
 
@@ -13,7 +13,7 @@ V3 评测模型写出的易语言程序能否在真实 IDE 中编译、运行并
 
 ### 1. 准备环境
 
-使用 Windows、Python 3.11+，Python 端只依赖标准库。建议在专用、可还原的 Windows 环境中评测模型生成的原生程序。
+使用 Windows、Python 3.11+，评测程序只依赖 Python 标准库。可选的本地文本统计另需分词库。建议在专用、可还原的 Windows 环境中评测模型生成的原生程序。
 
 | 配置项 | 这次校准使用的工具 |
 | --- | --- |
@@ -85,6 +85,35 @@ py -3.11 -m elang_bench report cal-deepseek-flash --rescore
 
 **运行隔离**采用 Windows Job Object、每用例独立工作目录、最小环境、单进程、256 MB 内存、5 秒单例时限、单链每题 60 秒、64 KB 输出上限以及静态命令检查。未启用 AppContainer 或虚拟机隔离，Job Object 本身不提供网络和文件系统隔离。没有修改 Defender 设置。
 
+## 费用与耗时
+
+[在线对比](https://e-language-bench.apptest.dev/#usage) 覆盖全部 1,458 份留存样本。点击模型可以查看单价与分词器。
+
+| 指标 | 数据来源与计算方式 |
+| --- | --- |
+| 请求耗时 | 每份保留响应的 `elapsed_ms`，含该请求内的重试与等待。P95 取耗时升序第 ⌈0.95 × 样本数⌉ 个值。累计时长包含并发重叠 |
+| 输入与正文 | 重建系统指令和完整题面，对照原请求身份，逐条校验回答摘要并在本地分词。输入和正文分开计数 |
+| 文本估价 | 输入和正文各自乘以对应的每百万 token 单价，相加后除以一百万。按未命中缓存计价，DeepSeek 给出闲时和高峰两种结果 |
+| 部分接口用量 | Gemini 4 Carbon 有 26 份样本保留了总量和推理计数。单列已知推理开销，不对其他样本外推 |
+
+> [!NOTE]
+> 实际账单无法从正文还原。文本估价不含隐藏推理、消息封装、额外请求与折扣。GLM-5.4 借用 GLM-5.3-Flash 词表，GPT 和 Gemini 分别使用 GPT-OSS 20B 与 Gemma 4 E4B 近似计数。DeepSeek 和 GLM-5.3-Flash 使用对应版本的公开词表。
+
+单价取自 2026-12-15 的 [DeepSeek](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)、[智谱](https://open.bigmodel.cn/pricing)、[OpenAI](https://developers.openai.com/api/docs/pricing/) 和 [Google](https://ai.google.dev/gemini-api/docs/pricing) 公开定价。维护者更新费率时同步修改 `scripts/export_usage.py` 的 `PRICE_DATE` 与 `PRICES`。
+
+### 仅统计已有响应
+
+已有 `results/` 和对应的 `web/public/v3.json` 时，可直接执行以下步骤。首次准备下载公开词表并校验 SHA-256。统计阶段离线运行，无需密钥或 IDE，不会采样、执行回答或重算分数。
+
+```powershell
+# 首次准备
+py -3.11 -m pip install tokenizers==0.23.3
+py -3.11 scripts/export_usage.py --prepare
+
+# 读取已有记录，在网页快照中填入汇总值
+py -3.11 scripts/export_usage.py
+```
+
 ## 开发和发布
 
 - [V3 题库](benchmarks/v3) 包含题面、测试、初始工程、参考解、等价解和变异体。隐藏用例只对模型隐藏，在仓库中公开。
@@ -102,6 +131,8 @@ py -3.11 -m unittest discover -s tests -p test_v3.py -v
 
 # 维护者使用本地 cal-* 结果生成公开快照
 py -3.11 scripts/export_v3.py --public
+# 先按上节说明准备词表，每次导出新快照后补入用量
+py -3.11 scripts/export_usage.py
 
 # Node.js 24，在仓库根目录执行
 npm ci
@@ -111,7 +142,7 @@ npm run web:preview -- --port 4198
 npm run web:smoke
 ```
 
-构建会重新计算 V3 题库哈希，核对每个榜单条目的样本数、工具链身份和分数。推送到 `main` 后，[部署工作流](.github/workflows/deploy-worker.yml) 通过 Cloudflare Wrangler 发布 Worker。
+构建会重新计算 V3 题库哈希，核对每个榜单条目的样本数、工具链身份、分数、耗时覆盖和文本估价公式。推送到 `main` 后，[部署工作流](.github/workflows/deploy-worker.yml) 通过 Cloudflare Wrangler 发布 Worker。
 
 ## 许可
 

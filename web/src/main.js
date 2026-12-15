@@ -1,5 +1,6 @@
 import { createIcons, Search, X, ArrowUpRight, ChevronRight, ChevronDown, ChevronUp, ArrowDownUp,
   CheckCheck, Terminal, Trophy, Grid2X2, Info, ExternalLink } from "lucide";
+import { usageDetails, usageRows, usageMethod } from "./usage.js";
 import "./styles.css";
 
 const $ = (sel) => document.querySelector(sel);
@@ -62,8 +63,12 @@ function paintRanking(){
     <td class="field-4">${m.divergences}</td><td>${icon("chevron-right")}</td></tr>`).join("");
   $("#empty-state").hidden = !!rows.length;
   $("#empty-state").textContent=models.length?"没有匹配的模型":"正在评测，完整成绩将在这里展示。";
-  $("#note").innerHTML=icon("info")+"分差以 deepseek-flash 为基准。点击模型查看分项和逐题报告。";
+  $("#note").innerHTML=icon("info")+'<span>分差以 deepseek-flash 为基准。点击模型查看分项和逐题报告，或<a href="#usage">对比费用与耗时 ↗</a>。</span>';
   draw();
+}
+function paintUsage(){
+  const order=$("#usage-order").value;
+  $("#usage-body").innerHTML=usageRows(state.data.models,order,identity);
 }
 function matrix(){
   const {models,categories}=state.data;
@@ -104,6 +109,7 @@ function showModel(rank){
     <p class="ability">契约合格样本的能力分 <b>${score(m.ability)}</b> · API 返回 ${esc(m.observedModels.join("、")||"未声明")}</p>
     ${m.emptyAnswers?`<p class="ability">共 ${m.emptyAnswers} 次空答，含程序和预测题。其中 ${m.confirmedTokenLimitedEmpty} 次确认达到输出上限，其余未记录结束原因。</p>`:""}
     <div class="stats">${stats.map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join("")}</div>
+    ${usageDetails(m.usage,esc)}
     ${list("程序题分项",breakdown)+list("难度得分",Object.entries(m.difficulty).map(([k,v])=>[k,v,100]))}
     ${list("能力分布",m.categories.map(c=>[c.label,c.score,100]))}
     <h3>失败原因</h3><div class="chips">${Object.entries(m.reasons).filter(([k])=>k!=="passed").map(([k,n])=>`<span>${esc(reasons[k]||k)} ${n}</span>`).join("")||"全部严格通过"}</div>
@@ -112,9 +118,10 @@ function showModel(rank){
     <a href="/${esc(m.reportUrl.replace("report.md","manifest.json"))}" target="_blank" rel="noopener">运行配置 ${icon("external-link")}</a></div>`;
   draw();
   $("#model-dialog").showModal();
+  $("#model-dialog").scrollTop=0;
 }
 function view(){
-  const tab=["matrix","scoring"].includes(location.hash.slice(1))?location.hash.slice(1):"leaderboard";
+  const tab=["matrix","usage","scoring"].includes(location.hash.slice(1))?location.hash.slice(1):"leaderboard";
   $$("[data-view]").forEach(el=>el.hidden=el.dataset.view!==tab);
   $$("[data-tab]").forEach(el=>el.setAttribute("aria-current",el.dataset.tab===tab?"page":"false"));
 }
@@ -124,6 +131,9 @@ function render(){
   $("#progress").innerHTML=incomplete.length?`<div class="panel method"><h2>待补齐评测</h2><p>以下模型尚未完成全部样本，暂不参与排名。</p><div class="chips">${incomplete.map(m=>`<span>${esc(m.model)} · ${m.count} / ${meta.samplesPerModel}</span>`).join("")}</div></div>`:"";
   $("#updated").textContent="更新于 "+new Date(meta.latestResultAt).toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai"});
   paintMetrics();
+  $("#usage-note").innerHTML=`每个模型 ${meta.samplesPerModel} 次请求。耗时取自实测记录，token 数和费用按可见文本估算，<strong>不含推理，实际总费用未知。</strong>`;
+  $("#usage-method").innerHTML=usageMethod(state.data,esc);
+  paintUsage();
   matrix();
   method();
   paintRanking();
@@ -140,6 +150,7 @@ document.addEventListener("click",event=>{
     showModel(event.target.closest("[data-rank]").dataset.rank);
   }
 });
+$("#usage-order").addEventListener("change",()=>{paintUsage();draw()});
 $("#model-search").addEventListener("input",e=>{state.query=e.target.value;paintRanking()});
 $("#close").onclick=()=>$("#model-dialog").close();
 $("#model-dialog").onclick=e=>{if(e.target===$("#model-dialog"))e.target.close()};
