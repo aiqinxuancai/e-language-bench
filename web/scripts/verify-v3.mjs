@@ -10,6 +10,29 @@ const json = async path => JSON.parse(await readFile(path, "utf8"));
 function verifyUsage({model,usage:u,emptyAnswers}, meta) {
   assert.ok(u, "Missing usage snapshot. Run scripts/export_usage.py on the archived responses.");
   assert.equal(u.samples,meta.samplesPerModel);
+  assert.equal(u.rounds.length,meta.samplesPerModel/meta.taskCount);
+  for (const r of u.rounds) {
+    assert.equal(r.samples,meta.taskCount);
+    for (const field of ["usageSamples","retriedSamples","estimatedInputTokens","estimatedVisibleTokens","totalMs"]) {
+      assert.ok(Number.isSafeInteger(r[field]) && r[field]>=0);
+    }
+    assert.ok(r.usageSamples<=r.samples && r.retriedSamples<=r.samples);
+    assert.ok(r.medianMs>=0 && r.medianMs<=r.p95Ms && r.p95Ms<=r.totalMs);
+    if (u.calibration) assert.ok(Number.isFinite(r.estimatedCost) && r.estimatedCost>0);
+    else assert.equal(r.estimatedCost,null);
+  }
+  const sum = key => u.rounds.reduce((n,r)=>n+r[key],0);
+  for (const k of ["samples","usageSamples","retriedSamples","estimatedInputTokens","estimatedVisibleTokens","totalMs"]) {
+    assert.equal(sum(k),u[k],model+" rounds mismatch for "+k);
+  }
+  assert.equal(u.usageSamples,u.reportedUsage?.samples ?? 0);
+  if (u.calibration) {
+    const c=u.calibration;
+    assert.equal(model,"gemini-4-carbon");
+    assert.ok(c.observations>=2 && c.observations<=u.usageSamples);
+    assert.ok(c.medianTokensPerSecond>0 && c.retryOutputTokens>0 && c.leaveOneOutMaeTokens>=0);
+    assert.ok(Number.isFinite(u.estimatedCost) && Math.abs(u.estimatedCost-sum("estimatedCost"))<1e-6);
+  } else assert.equal(u.estimatedCost,null);
   assert.match(u.tokenizer,/^[\w.-]+\/[\w.-]+$/);
   assert.ok(Number.isSafeInteger(u.totalMs) && u.totalMs>0);
   assert.ok(Number.isSafeInteger(u.p95Ms) && u.p95Ms<=u.totalMs);

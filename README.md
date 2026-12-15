@@ -87,17 +87,23 @@ py -3.11 -m elang_bench report cal-deepseek-flash --rescore
 
 ## 费用与耗时
 
-[在线对比](https://e-language-bench.apptest.dev/#usage) 覆盖全部 1,458 份留存样本。点击模型可以查看单价与分词器。
+[在线对比](https://e-language-bench.apptest.dev/#usage) 按样本编号分轮展示。每个模型每轮 54 份，三轮合计 162 份。续跑复用的回答只计一次。账户跨批次的消费、失败重试与被覆盖的请求无法分摊到这 1,458 份留存样本。
+
+**整轮费用只对 Gemini 4 Carbon 给出含推理的粗估。** 其他 8 个模型没有可校准的推理用量，九模型总额未知。点击模型可查看仅输入和正文的费用。
 
 | 指标 | 数据来源与计算方式 |
 | --- | --- |
 | 请求耗时 | 每份保留响应的 `elapsed_ms`，含该请求内的重试与等待。P95 取耗时升序第 ⌈0.95 × 样本数⌉ 个值。累计时长包含并发重叠 |
 | 输入与正文 | 重建系统指令和完整题面，对照原请求身份，逐条校验回答摘要并在本地分词。输入和正文分开计数 |
 | 文本估价 | 输入和正文各自乘以对应的每百万 token 单价，相加后除以一百万。按未命中缓存计价，DeepSeek 给出闲时和高峰两种结果 |
-| 部分接口用量 | Gemini 4 Carbon 有 26 份样本保留了总量和推理计数。单列已知推理开销，不对其他样本外推 |
+| 含推理估价 | Carbon 有 26 份回答保留了接口计数，按总量扣除推理和正文得到输入量。另 136 份的输入在本地分词，输出按同模型记录推算 |
+
+Carbon 的输出含推理与正文。对缺少计数且没有重试的 129 份回答，采用 26 份有记录样本的输出速度中位数乘以请求时长，并将结果限制在可见正文量至 16,384 个 token 之间。7 份有重试的回答含等待时间，采用有计数的非空回答的平均输出量。
+
+逐一留出 26 份记录做验证，每次用其余 25 份计算速度中位数，得到单份输出量的平均绝对误差为 691 个 token。样本集中在采样后期，服务速度、网络和请求方式的变化会影响外推，不能用这个误差推断整轮账单的误差范围。
 
 > [!NOTE]
-> 实际账单无法从正文还原。文本估价不含隐藏推理、消息封装、额外请求与折扣。GLM-5.4 借用 GLM-5.3-Flash 词表，GPT 和 Gemini 分别使用 GPT-OSS 20B 与 Gemma 4 E4B 近似计数。DeepSeek 和 GLM-5.3-Flash 使用对应版本的公开词表。
+> 实际账单无法从正文还原。详情中的文本估价不含隐藏推理、消息封装、额外请求与折扣。GLM-5.4 借用 GLM-5.3-Flash 词表，GPT 和 Gemini 分别使用 GPT-OSS 20B 与 Gemma 4 E4B 近似计数。DeepSeek 和 GLM-5.3-Flash 使用对应版本的公开词表。
 
 单价取自 2026-12-15 的 [DeepSeek](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)、[智谱](https://open.bigmodel.cn/pricing)、[OpenAI](https://developers.openai.com/api/docs/pricing/) 和 [Google](https://ai.google.dev/gemini-api/docs/pricing) 公开定价。维护者更新费率时同步修改 `scripts/export_usage.py` 的 `PRICE_DATE` 与 `PRICES`。
 

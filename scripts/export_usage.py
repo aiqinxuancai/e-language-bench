@@ -1,4 +1,4 @@
-"""Add a local text-cost estimate and measured latencies to an existing V3 snapshot."""
+"""Add offline cost estimates and measured latencies by sample index to an existing V3 snapshot."""
 
 from __future__ import annotations
 
@@ -82,6 +82,75 @@ def latency(times):
     }
 
 
+GEMINI_LIMIT = 16_384
+
+
+def carbon_estimate(samples, input_rate, output_rate):
+    """Estimate the retained outputs only. Never borrow a different model's throughput."""
+    known = [s for s in samples if s["usage"]]
+    if not known:
+        return None
+
+    def output(s):
+        usage = s["usage"]
+        if "candidatesTokenCount" not in usage and not s["blank"]:
+            raise ValueError("Missing candidate count for nonempty output")
+        return usage["thoughtsTokenCount"] + usage.get("candidatesTokenCount", 0)
+
+    def rate(s):
+        return output(s) * 1000 / s["ms"]
+
+    fit = [s for s in known if not s["retried"] and s["ms"] > 0]
+    if len(fit) < 2 or not any(not s["blank"] for s in fit):
+        return None
+    speed = statistics.median(map(rate, fit))
+    typical = round(statistics.mean(output(s) for s in fit if not s["blank"]))
+
+    def predict(s, tokens_per_second):
+        # A retry includes failed calls and waiting time, so it cannot measure generation.
+        estimate = (
+            typical if s["retried"] else round(tokens_per_second * s["ms"] / 1000)
+        )
+        return min(GEMINI_LIMIT, max(s["visible"], estimate))
+
+    errors = []
+    for s in fit:
+        other_speed = statistics.median(rate(t) for t in fit if t is not s)
+        errors.append(abs(predict(s, other_speed) - output(s)))
+
+    for s in samples:
+        if s["usage"]:
+            generated = output(s)
+            prompt = s["usage"]["totalTokenCount"] - generated
+        else:
+            generated = predict(s, speed)
+            prompt = s["prompt"]
+        if not 0 <= generated <= GEMINI_LIMIT or prompt < 0:
+            raise ValueError("Invalid token breakdown")
+        s["cost"] = (prompt * input_rate + generated * output_rate) / 1_000_000
+    return {
+        "observations": len(fit),
+        "medianTokensPerSecond": round(speed, 3),
+        "leaveOneOutMaeTokens": round(statistics.mean(errors)),
+        "retryOutputTokens": typical,
+    }
+
+
+def summary(samples):
+    known = [s for s in samples if s["usage"]]
+    estimated = all("cost" in s for s in samples)
+    return {
+        **latency([s["ms"] for s in samples]),
+        "estimatedInputTokens": sum(s["prompt"] for s in samples),
+        "estimatedVisibleTokens": sum(s["visible"] for s in samples),
+        "usageSamples": len(known),
+        "retriedSamples": sum(s["retried"] for s in samples),
+        "estimatedCost": round(sum(s["cost"] for s in samples), 7)
+        if estimated
+        else None,
+    }
+
+
 def summarize(row, meta, items):
     repo, currency, rates = PRICES[row["model"]]
     tokenizer = encoder(repo)
@@ -101,8 +170,8 @@ def summarize(row, meta, items):
     ):
         raise ValueError(f"Run mismatch for {run_id}")
 
-    times = []
-    inputs = outputs = empty = 0
+    samples = []
+    empty = 0
     observed = {
         "samples": 0,
         "totalTokens": 0,
@@ -133,13 +202,23 @@ def summarize(row, meta, items):
                 or record["elapsed_ms"] < 0
             ):
                 raise ValueError(f"Sample mismatch for {run_id}/{name}")
-            times.append(record["elapsed_ms"])
-            inputs += prompt
             visible = count(response["content"])
-            outputs += visible
             blank = not response["content"].strip()
             empty += blank
             usage = response.get("usage", {})
+            samples.append(
+                {
+                    "index": index,
+                    "ms": record["elapsed_ms"],
+                    "retried": response["attempts"] > 1,
+                    "blank": blank,
+                    "visible": visible,
+                    "prompt": prompt,
+                    "usage": usage
+                    if "thoughtsTokenCount" in usage and "totalTokenCount" in usage
+                    else None,
+                }
+            )
             if "thoughtsTokenCount" in usage and "totalTokenCount" in usage:
                 observed["samples"] += 1
                 observed["totalTokens"] += usage["totalTokenCount"]
@@ -151,13 +230,22 @@ def summarize(row, meta, items):
                 if blank:
                     observed["emptySamples"] += 1
                     observed["emptyThoughtTokens"] += usage["thoughtsTokenCount"]
-    if len(times) != meta["samplesPerModel"] or empty != row["emptyAnswers"]:
+    if len(samples) != meta["samplesPerModel"] or empty != row["emptyAnswers"]:
         raise ValueError(f"Coverage mismatch for {run_id}")
+    calibration = None
+    if row["model"] == "gemini-4-carbon":
+        calibration = carbon_estimate(samples, *rates[0])
+    total = summary(samples)
+    inputs = total["estimatedInputTokens"]
+    outputs = total["estimatedVisibleTokens"]
     return {
-        **latency(times),
+        **total,
+        "rounds": [
+            summary([s for s in samples if s["index"] == index])
+            for index in range(1, manifest["samples_per_task"] + 1)
+        ],
+        "calibration": calibration,
         "tokenizer": repo,
-        "estimatedInputTokens": inputs,
-        "estimatedVisibleTokens": outputs,
         "currency": currency,
         "rates": [
             {

@@ -123,13 +123,27 @@ dialog::backdrop{background:#0f1c375e;backdrop-filter:blur(4px)}
 .breakdown{display:grid;grid-template-columns:100px 1fr 52px;align-items:center;gap:10px;padding:7px 0;color:#536382;font-size:13px}
 .breakdown .track{width:100%}.breakdown b{text-align:right;color:#14213d}
 #note a{color:var(--blue);font-weight:600}
+#cost-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:20px}
+#cost-overview article{padding:22px 26px}
+#cost-overview span{font-size:13px;font-weight:600}
+#cost-overview strong{display:block;font-size:30px;margin:8px 0;letter-spacing:-.6px}
+#cost-overview p{font-size:13px}
+.round-cost{color:white;background:linear-gradient(115deg,#163fc5,#2b5afa);border-color:#2956ef}
+.round-cost p,.round-cost span{color:#e4edff}
+.round-coverage span{color:var(--muted)}
+[data-view=usage] .panel-head{flex-wrap:wrap}
+#round-picker{display:flex;gap:2px;border-radius:10px;background:#f1f4fa;padding:4px}
+#round-picker button{font-size:13px;padding:7px 13px;border-radius:7px;color:#526889;font-weight:600}
+#round-picker button:hover{color:var(--blue)}
+#round-picker [aria-pressed=true]{color:var(--blue);background:white;box-shadow:0 1px 5px #14213d1a}
 #usage-order{border:1px solid #dae2ee;border-radius:9px;background:white;color:#425574;font:inherit;font-size:13px;padding:9px;cursor:pointer}
 #usage-note{font-size:13px;padding:0 28px 19px}
 #usage-note strong,.usage-alert{color:#975316}
 #usage-table tr>*:first-child{text-align:left;padding-left:28px}
 #usage-table tr>*:last-child{padding-right:28px}
 #usage-table td{height:68px}
-#usage-table [data-label="文本估价"]{color:var(--blue)}
+#usage-table .priced{color:var(--blue);font-weight:650}
+#usage-table .unpriced{color:var(--muted);font-size:13px}
 #usage-method{margin-top:20px}
 .usage-stats{margin:12px 0}
 .usage-stats b{font-size:16px;overflow-wrap:anywhere}
@@ -139,6 +153,7 @@ dialog::backdrop{background:#0f1c375e;backdrop-filter:blur(4px)}
   .bar{gap:32px}
 }
 @media(max-width:880px){
+  #round-picker button{padding:7px 10px}
   #usage-table thead{display:none}
   #usage-table tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
   #usage-table tr{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:14px 4px;background:white;padding:16px}
@@ -153,6 +168,12 @@ dialog::backdrop{background:#0f1c375e;backdrop-filter:blur(4px)}
   #ranking tr>*:first-child{padding-left:15px;width:50px}
 }
 @media(max-width:700px){
+  #cost-overview{grid-template-columns:1fr;gap:10px;margin-bottom:14px}
+  #cost-overview article{padding:16px}
+  #cost-overview strong{font-size:24px;margin:4px 0}
+  #cost-overview p{font-size:12px}
+  #round-picker{order:3;flex:1 0 100%;justify-content:space-between}
+  #round-picker button{padding:7px 2px;font-size:12px;flex:1;white-space:nowrap}
   #usage-table tbody{grid-template-columns:1fr}
   #usage-table tr{grid-template-columns:1fr 1fr 1.22fr}
   #usage-note{padding:0 16px 14px;font-size:12px}

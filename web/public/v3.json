@@ -125,9 +125,48 @@
         "totalMs": 2261393,
         "medianMs": 10171.5,
         "p95Ms": 33092,
-        "tokenizer": "openai/gpt-oss-20b",
         "estimatedInputTokens": 44205,
         "estimatedVisibleTokens": 22222,
+        "usageSamples": 0,
+        "retriedSamples": 11,
+        "estimatedCost": null,
+        "rounds": [
+          {
+            "samples": 54,
+            "totalMs": 894382,
+            "medianMs": 11875.0,
+            "p95Ms": 40937,
+            "estimatedInputTokens": 14735,
+            "estimatedVisibleTokens": 7177,
+            "usageSamples": 0,
+            "retriedSamples": 6,
+            "estimatedCost": null
+          },
+          {
+            "samples": 54,
+            "totalMs": 736382,
+            "medianMs": 10578.5,
+            "p95Ms": 33312,
+            "estimatedInputTokens": 14735,
+            "estimatedVisibleTokens": 7520,
+            "usageSamples": 0,
+            "retriedSamples": 5,
+            "estimatedCost": null
+          },
+          {
+            "samples": 54,
+            "totalMs": 630629,
+            "medianMs": 9500.0,
+            "p95Ms": 28734,
+            "estimatedInputTokens": 14735,
+            "estimatedVisibleTokens": 7525,
+            "usageSamples": 0,
+            "retriedSamples": 0,
+            "estimatedCost": null
+          }
+        ],
+        "calibration": null,
+        "tokenizer": "openai/gpt-oss-20b",
         "currency": "USD",
         "rates": [
           {
@@ -219,9 +258,48 @@
         "totalMs": 3740650,
         "medianMs": 16312.0,
         "p95Ms": 53125,
-        "tokenizer": "google/gemma-4-E4B-it",
         "estimatedInputTokens": 42447,
         "estimatedVisibleTokens": 28747,
+        "usageSamples": 0,
+        "retriedSamples": 3,
+        "estimatedCost": null,
+        "rounds": [
+          {
+            "samples": 54,
+            "totalMs": 1337103,
+            "medianMs": 16671.0,
+            "p95Ms": 90280,
+            "estimatedInputTokens": 14149,
+            "estimatedVisibleTokens": 9115,
+            "usageSamples": 0,
+            "retriedSamples": 2,
+            "estimatedCost": null
+          },
+          {
+            "samples": 54,
+            "totalMs": 1300305,
+            "medianMs": 16649.0,
+            "p95Ms": 45687,
+            "estimatedInputTokens": 14149,
+            "estimatedVisibleTokens": 9915,
+            "usageSamples": 0,
+            "retriedSamples": 1,
+            "estimatedCost": null
+          },
+          {
+            "samples": 54,
+            "totalMs": 1103242,
+            "medianMs": 15382.5,
+            "p95Ms": 53125,
+            "estimatedInputTokens": 14149,
+            "estimatedVisibleTokens": 9717,
+            "usageSamples": 0,
+            "retriedSamples": 0,
+            "estimatedCost": null
+          }
+        ],
+        "calibration": null,
+        "tokenizer": "google/gemma-4-E4B-it",
         "currency": "USD",
         "rates": [
           {
@@ -313,9 +391,48 @@
         "totalMs": 3126838,
         "medianMs": 12874.5,
         "p95Ms": 56859,
-        "tokenizer": "openai/gpt-oss-20b",
         "estimatedInputTokens": 44205,
         "estimatedVisibleTokens": 24226,
+        "usageSamples": 0,
+        "retriedSamples": 16,
+        "estimatedCost": null,
+        "rounds": [
+          {
+            "samples": 54,
+            "totalMs": 1391381,
+            "medianMs": 14530.0,
+            "p95Ms": 70422,
+            "estimatedInputTokens": 14735,
+            "estimatedVisibleTokens": 8015,
+            "usageSamples": 0,
+            "retriedSamples": 9,
+            "estimatedCost": null
+          },
+          {
+            "samples": 54,
+            "totalMs": 890995,
+            "medianMs": 12835.5,
+            "p95Ms": 32969,
+            "estimatedInputTokens": 14735,
+            "estimatedVisibleTokens": 8148,
+            "usageSamples": 0,
+            "retriedSamples": 5,
+            "estimatedCost": null
+          },
+          {
+            "samples": 54,
+            "totalMs": 844462,
+            "medianMs": 12304.0,
+            "p95Ms": 33422,
+            "estimatedInputTokens": 14735,
+            "estimatedVisibleTokens": 8063,
+            "usageSamples": 0,
+            "retriedSamples": 2,
+            "estimatedCost": null
+          }
+        ],
+        "calibration": null,
+        "tokenizer": "openai/gpt-oss-20b",
         "currency": "USD",
         "rates": [
           {
@@ -407,9 +524,48 @@
         "totalMs": 2298107,
         "medianMs": 10046.0,
         "p95Ms": 33047,
-        "tokenizer": "google/gemma-4-E4B-it",
         "estimatedInputTokens": 42447,
         "estimatedVisibleTokens": 26176,
+        "usageSamples": 0,
+        "retriedSamples": 5,
+        "estimatedCost": null,
+        "rounds": [
+          {
+            "samples": 54,
+            "totalMs": 780211,
+            "medianMs": 10249.5,
+            "p95Ms": 33469,
+            "estimatedInputTokens": 14149,
+            "estimatedVisibleTokens": 8851,
+            "usageSamples": 0,
+            "retriedSamples": 5,
+            "estimatedCost": null
+          },
+          {
+            "samples": 54,
+            "totalMs": 780823,
+            "medianMs": 10382.0,
+            "p95Ms": 28952,
+            "estimatedInputTokens": 14149,
+            "estimatedVisibleTokens": 8679,
+            "usageSamples": 0,
+            "retriedSamples": 0,
+            "estimatedCost": null
+          },
+          {
+            "samples": 54,
+            "totalMs": 737073,
+            "medianMs": 9835.5,
+            "p95Ms": 35500,
+            "estimatedInputTokens": 14149,
+            "estimatedVisibleTokens": 8646,
+            "usageSamples": 0,
+            "retriedSamples": 0,
+            "estimatedCost": null
+          }
+        ],
+        "calibration": null,
+        "tokenizer": "google/gemma-4-E4B-it",
         "currency": "USD",
         "rates": [
           {
@@ -504,9 +660,48 @@
         "totalMs": 2928909,
         "medianMs": 12007.0,
         "p95Ms": 39687,
-        "tokenizer": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
         "estimatedInputTokens": 40035,
         "estimatedVisibleTokens": 25754,
+        "usageSamples": 0,
+        "retriedSamples": 0,
+        "estimatedCost": null,
+        "rounds": [
+          {
+            "samples": 54,
+            "totalMs": 910199,
+            "medianMs": 12288.5,
+            "p95Ms": 53202,
+            "estimatedInputTokens": 13345,
+            "estimatedVisibleTokens": 9769,
+            "usageSamples": 0,
+            "retriedSamples": 0,
+            "estimatedCost": null
+          },
+          {
+            "samples": 54,
+            "totalMs": 908081,
+            "medianMs": 11484.5,
+            "p95Ms": 34047,
+            "estimatedInputTokens": 13345,
+            "estimatedVisibleTokens": 7883,
+            "usageSamples": 0,
+            "retriedSamples": 0,
+            "estimatedCost": null
+          },
+          {
+            "samples": 54,
+            "totalMs": 1110629,
+            "medianMs": 12155.5,
+            "p95Ms": 44437,
+            "estimatedInputTokens": 13345,
+            "estimatedVisibleTokens": 8102,
+            "usageSamples": 0,
+            "retriedSamples": 0,
+            "estimatedCost": null
+          }
+        ],
+        "calibration": null,
+        "tokenizer": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
         "currency": "CNY",
         "rates": [
           {
@@ -604,9 +799,53 @@
         "totalMs": 15771810,
         "medianMs": 96265.5,
         "p95Ms": 184578,
-        "tokenizer": "google/gemma-4-E4B-it",
         "estimatedInputTokens": 42447,
         "estimatedVisibleTokens": 24975,
+        "usageSamples": 26,
+        "retriedSamples": 7,
+        "estimatedCost": 29.277156,
+        "rounds": [
+          {
+            "samples": 54,
+            "totalMs": 5294340,
+            "medianMs": 93765.0,
+            "p95Ms": 182422,
+            "estimatedInputTokens": 14149,
+            "estimatedVisibleTokens": 8546,
+            "usageSamples": 10,
+            "retriedSamples": 1,
+            "estimatedCost": 9.778688
+          },
+          {
+            "samples": 54,
+            "totalMs": 5064671,
+            "medianMs": 93922.0,
+            "p95Ms": 185203,
+            "estimatedInputTokens": 14149,
+            "estimatedVisibleTokens": 8112,
+            "usageSamples": 5,
+            "retriedSamples": 1,
+            "estimatedCost": 9.618764
+          },
+          {
+            "samples": 54,
+            "totalMs": 5412799,
+            "medianMs": 99922.0,
+            "p95Ms": 192125,
+            "estimatedInputTokens": 14149,
+            "estimatedVisibleTokens": 8317,
+            "usageSamples": 11,
+            "retriedSamples": 5,
+            "estimatedCost": 9.879704
+          }
+        ],
+        "calibration": {
+          "observations": 26,
+          "medianTokensPerSecond": 95.482,
+          "leaveOneOutMaeTokens": 691,
+          "retryOutputTokens": 9120
+        },
+        "tokenizer": "google/gemma-4-E4B-it",
         "currency": "USD",
         "rates": [
           {
@@ -709,9 +948,48 @@
         "totalMs": 2153066,
         "medianMs": 9742.0,
         "p95Ms": 37547,
-        "tokenizer": "openai/gpt-oss-20b",
         "estimatedInputTokens": 44205,
         "estimatedVisibleTokens": 23242,
+        "usageSamples": 0,
+        "retriedSamples": 16,
+        "estimatedCost": null,
+        "rounds": [
+          {
+            "samples": 54,
+            "totalMs": 862144,
+            "medianMs": 11929.0,
+            "p95Ms": 55172,
+            "estimatedInputTokens": 14735,
+            "estimatedVisibleTokens": 7772,
+            "usageSamples": 0,
+            "retriedSamples": 8,
+            "estimatedCost": null
+          },
+          {
+            "samples": 54,
+            "totalMs": 699067,
+            "medianMs": 9921.0,
+            "p95Ms": 49500,
+            "estimatedInputTokens": 14735,
+            "estimatedVisibleTokens": 7511,
+            "usageSamples": 0,
+            "retriedSamples": 5,
+            "estimatedCost": null
+          },
+          {
+            "samples": 54,
+            "totalMs": 591855,
+            "medianMs": 8695.0,
+            "p95Ms": 30296,
+            "estimatedInputTokens": 14735,
+            "estimatedVisibleTokens": 7959,
+            "usageSamples": 0,
+            "retriedSamples": 3,
+            "estimatedCost": null
+          }
+        ],
+        "calibration": null,
+        "tokenizer": "openai/gpt-oss-20b",
         "currency": "USD",
         "rates": [
           {
@@ -806,9 +1084,48 @@
         "totalMs": 1038528,
         "medianMs": 4437.5,
         "p95Ms": 13219,
-        "tokenizer": "zai-org/GLM-5.3-Flash",
         "estimatedInputTokens": 40740,
         "estimatedVisibleTokens": 26433,
+        "usageSamples": 0,
+        "retriedSamples": 0,
+        "estimatedCost": null,
+        "rounds": [
+          {
+            "samples": 54,
+            "totalMs": 296838,
+            "medianMs": 4053.5,
+            "p95Ms": 12922,
+            "estimatedInputTokens": 13580,
+            "estimatedVisibleTokens": 8431,
+            "usageSamples": 0,
+            "retriedSamples": 0,
+            "estimatedCost": null
+          },
+          {
+            "samples": 54,
+            "totalMs": 418836,
+            "medianMs": 5234.5,
+            "p95Ms": 20452,
+            "estimatedInputTokens": 13580,
+            "estimatedVisibleTokens": 8897,
+            "usageSamples": 0,
+            "retriedSamples": 0,
+            "estimatedCost": null
+          },
+          {
+            "samples": 54,
+            "totalMs": 322854,
+            "medianMs": 4421.5,
+            "p95Ms": 18140,
+            "estimatedInputTokens": 13580,
+            "estimatedVisibleTokens": 9105,
+            "usageSamples": 0,
+            "retriedSamples": 0,
+            "estimatedCost": null
+          }
+        ],
+        "calibration": null,
+        "tokenizer": "zai-org/GLM-5.3-Flash",
         "currency": "CNY",
         "rates": [
           {
@@ -904,9 +1221,48 @@
         "totalMs": 8115728,
         "medianMs": 11734.5,
         "p95Ms": 256202,
-        "tokenizer": "zai-org/GLM-5.3-Flash",
         "estimatedInputTokens": 40740,
         "estimatedVisibleTokens": 26516,
+        "usageSamples": 0,
+        "retriedSamples": 18,
+        "estimatedCost": null,
+        "rounds": [
+          {
+            "samples": 54,
+            "totalMs": 2971430,
+            "medianMs": 17382.5,
+            "p95Ms": 253344,
+            "estimatedInputTokens": 13580,
+            "estimatedVisibleTokens": 8658,
+            "usageSamples": 0,
+            "retriedSamples": 7,
+            "estimatedCost": null
+          },
+          {
+            "samples": 54,
+            "totalMs": 2768517,
+            "medianMs": 10718.5,
+            "p95Ms": 257718,
+            "estimatedInputTokens": 13580,
+            "estimatedVisibleTokens": 9028,
+            "usageSamples": 0,
+            "retriedSamples": 7,
+            "estimatedCost": null
+          },
+          {
+            "samples": 54,
+            "totalMs": 2375781,
+            "medianMs": 11500.0,
+            "p95Ms": 319156,
+            "estimatedInputTokens": 13580,
+            "estimatedVisibleTokens": 8830,
+            "usageSamples": 0,
+            "retriedSamples": 4,
+            "estimatedCost": null
+          }
+        ],
+        "calibration": null,
+        "tokenizer": "zai-org/GLM-5.3-Flash",
         "currency": "CNY",
         "rates": [
           {

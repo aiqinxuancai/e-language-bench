@@ -34,7 +34,8 @@ try {
     }
     expect(datasets).toEqual(["/v3.json"]);
     await page.locator("[data-tab=usage]").click();
-    await expect(page.locator("#usage-note")).toContainText("实际总费用未知");
+    await expect(page.locator("#cost-overview")).toContainText("总额未知");
+    await expect(page.locator("#usage-note")).toContainText("无法估算整轮费用");
     const usage = page.locator("#usage-body tr");
     await expect(usage).toHaveCount(data.models.length);
     await expect(page.locator("#usage-method .links a")).toHaveCount(4);
@@ -53,19 +54,42 @@ try {
       const u = m.usage;
       await expect(row).toContainText(u.estimatedVisibleTokens.toLocaleString("zh-CN"));
       await expect(row).toContainText((u.medianMs / 1000).toFixed(2)+" 秒");
-      for (const rate of u.rates) {
-        await expect(row).toContainText((u.currency==="USD"?"$":"¥")+rate.estimatedTextCost.toFixed(3));
-      }
+      await expect(row).toContainText(u.estimatedCost == null ? "无法估算" : "约 $"+u.estimatedCost.toFixed(2));
       if (u.reportedUsage || u.rates.length>1) {
         await row.locator("button").click();
         await expect(page.locator("#dialog-title")).toHaveText(m.model);
-        await expect(page.locator(".usage-stats")).toContainText("文本估价");
+        await expect(page.locator(".usage-stats")).toContainText("含推理估价");
+        for (const rate of u.rates) {
+          await expect(page.locator("#dialog-body")).toContainText((u.currency==="USD"?"$":"¥")+rate.estimatedTextCost.toFixed(3));
+        }
         await expect(page.locator("#dialog-body")).toContainText(u.tokenizer.split("/")[1]);
         if (u.reportedUsage) {
           await expect(page.locator(".usage-alert")).toContainText(u.reportedUsage.thoughtTokens.toLocaleString("zh-CN"));
         }
         expect(await page.locator("#model-dialog").evaluate(el => el.scrollWidth > el.clientWidth)).toBe(false);
         await page.keyboard.press("Escape");
+      }
+    }
+    for(const i of [1,2,3,0]) {
+      const btn=page.locator(`[data-round="${i}"]`);
+      await btn.click();
+      await expect(btn).toHaveAttribute("aria-pressed","true");
+      for (const m of data.models) {
+        const row = usage.nth(m.rank-1);
+        const s = i ? m.usage.rounds[i-1] : m.usage;
+        await expect(row).toContainText(s.estimatedVisibleTokens.toLocaleString("zh-CN"));
+        await expect(row).toContainText((s.medianMs/1000).toFixed(2)+" 秒");
+        if(s.estimatedCost==null) {
+          await expect(row.locator(".unpriced")).toHaveText("无法估算");
+        } else {
+          const amount = "约 $"+s.estimatedCost.toFixed(2);
+          await expect(row.locator(".priced")).toHaveText(amount);
+          await expect(page.locator(".round-cost")).toContainText(amount);
+          await row.locator("button").click();
+          await expect(page.locator(".usage-stats")).toContainText(amount);
+          await expect(page.locator(".usage-stats")).toContainText(`${s.usageSamples} / ${s.samples}`);
+          await page.keyboard.press("Escape");
+        }
       }
     }
     await page.locator("[data-tab=leaderboard]").click();

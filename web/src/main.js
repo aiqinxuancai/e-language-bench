@@ -1,6 +1,6 @@
 import { createIcons, Search, X, ArrowUpRight, ChevronRight, ChevronDown, ChevronUp, ArrowDownUp,
   CheckCheck, Terminal, Trophy, Grid2X2, Info, ExternalLink } from "lucide";
-import { usageDetails, usageRows, usageMethod } from "./usage.js";
+import { usageDetails, usageRows, usageMethod, costOverview, roundName } from "./usage.js";
 import "./styles.css";
 
 const $ = (sel) => document.querySelector(sel);
@@ -13,7 +13,7 @@ const draw = () => createIcons({icons:{Search,X,ArrowUpRight,ChevronRight,Chevro
 const pct = v => v == null ? "—" : (v*100).toFixed(1)+"%";
 const score = v => v == null ? "—" : v.toFixed(2);
 const bar = (v) => `<div class="track"><div style="width:${Math.min(100,Math.max(0,v))}%"></div></div>`;
-const state = {data:null, sort:"total", desc:true, query:""};
+const state = {data:null, round:0, sort:"total", desc:true, query:""};
 function baselineDelta(m){
   const base=state.data.models.find(row=>row.model==="deepseek-flash");
   if (!base) return "";
@@ -68,7 +68,11 @@ function paintRanking(){
 }
 function paintUsage(){
   const order=$("#usage-order").value;
-  $("#usage-body").innerHTML=usageRows(state.data.models,order,identity);
+  const {models,meta}=state.data;
+  $("#usage-body").innerHTML=usageRows(models,order,identity,state.round);
+  $("#cost-overview").innerHTML=costOverview(models,state.round,esc);
+  $("#usage-note").innerHTML=`每个模型 ${state.round?meta.taskCount:meta.samplesPerModel} 份回答。耗时为实测，输入与正文 token 由本地分词估算。<strong>缺少推理记录的模型无法估算整轮费用。</strong>`;
+  $$("[data-round]").forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.round)===state.round));
 }
 function matrix(){
   const {models,categories}=state.data;
@@ -109,7 +113,7 @@ function showModel(rank){
     <p class="ability">契约合格样本的能力分 <b>${score(m.ability)}</b> · API 返回 ${esc(m.observedModels.join("、")||"未声明")}</p>
     ${m.emptyAnswers?`<p class="ability">共 ${m.emptyAnswers} 次空答，含程序和预测题。其中 ${m.confirmedTokenLimitedEmpty} 次确认达到输出上限，其余未记录结束原因。</p>`:""}
     <div class="stats">${stats.map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join("")}</div>
-    ${usageDetails(m.usage,esc)}
+    ${usageDetails(m.usage,esc,location.hash==="#usage"?state.round:0)}
     ${list("程序题分项",breakdown)+list("难度得分",Object.entries(m.difficulty).map(([k,v])=>[k,v,100]))}
     ${list("能力分布",m.categories.map(c=>[c.label,c.score,100]))}
     <h3>失败原因</h3><div class="chips">${Object.entries(m.reasons).filter(([k])=>k!=="passed").map(([k,n])=>`<span>${esc(reasons[k]||k)} ${n}</span>`).join("")||"全部严格通过"}</div>
@@ -131,7 +135,8 @@ function render(){
   $("#progress").innerHTML=incomplete.length?`<div class="panel method"><h2>待补齐评测</h2><p>以下模型尚未完成全部样本，暂不参与排名。</p><div class="chips">${incomplete.map(m=>`<span>${esc(m.model)} · ${m.count} / ${meta.samplesPerModel}</span>`).join("")}</div></div>`:"";
   $("#updated").textContent="更新于 "+new Date(meta.latestResultAt).toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai"});
   paintMetrics();
-  $("#usage-note").innerHTML=`每个模型 ${meta.samplesPerModel} 次请求。耗时取自实测记录，token 数和费用按可见文本估算，<strong>不含推理，实际总费用未知。</strong>`;
+  $("#round-picker").innerHTML=Array.from({length:1+meta.samplesPerModel/meta.taskCount},(_,i)=>
+    `<button data-round="${i}">${roundName(i)}</button>`).join("");
   $("#usage-method").innerHTML=usageMethod(state.data,esc);
   paintUsage();
   matrix();
@@ -141,7 +146,10 @@ function render(){
 }
 document.addEventListener("click",event=>{
   const button=event.target.closest("button");
-  if(button?.dataset.sort){
+  if(button?.hasAttribute("data-round")){
+    state.round=Number(button.dataset.round);
+    paintUsage();
+  }else if(button?.dataset.sort){
     const key=button.dataset.sort;
     state.desc=key===state.sort?!state.desc:!["contractRate","divergences"].includes(key);
     state.sort=key;
