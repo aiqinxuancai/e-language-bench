@@ -142,6 +142,9 @@ dialog::backdrop{background:#0f1c375e;backdrop-filter:blur(4px)}
 #usage-table tr>*:first-child{text-align:left;padding-left:28px}
 #usage-table tr>*:last-child{padding-right:28px}
 #usage-table td{height:68px}
+#usage-table .unit-prices{font-size:13px;color:#425574;line-height:1.65}
+.unit-prices span{display:block}
+.fx-source{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
 #usage-table .priced{color:var(--blue);font-weight:650}
 #usage-table .unpriced{color:var(--muted);font-size:13px}
 #usage-method{margin-top:20px}
@@ -151,8 +154,11 @@ dialog::backdrop{background:#0f1c375e;backdrop-filter:blur(4px)}
   .frame{width:94%} th,td{padding:0 10px}.field-4{display:none}
   .metric{padding:20px}.histogram{width:20%;right:15px;height:40px;bottom:48px;gap:3px}
   .bar{gap:32px}
+  #usage-table tr>*{padding-inline:7px}
+  #usage-table tr>*:first-child{padding-left:16px}
+  #usage-table tr>*:last-child{padding-right:16px}
 }
-@media(max-width:880px){
+@media(max-width:1000px){
   #round-picker button{padding:7px 10px}
   #usage-table thead{display:none}
   #usage-table tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
@@ -161,6 +167,11 @@ dialog::backdrop{background:#0f1c375e;backdrop-filter:blur(4px)}
   #usage-table tr td,#usage-table tr>*:first-child,#usage-table tr>*:last-child{height:auto;padding:0;border:0;text-align:left;font-size:13px}
   #usage-table tr>*:first-child{grid-column:1/-1}
   #usage-table td[data-label]::before{display:block;content:attr(data-label);color:var(--muted);font-size:11px;margin-bottom:4px}
+  #usage-table tr td.unit-prices{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;font-size:12px}
+  #usage-table .unit-prices span{grid-column:2;text-align:right}
+  #usage-table td.unit-prices::before{margin-bottom:0}
+}
+@media(max-width:880px){
   .field-3,.total .track,.histogram{display:none}
   .metric strong{font-size:29px}.metric{padding:17px}.metrics{gap:10px}
   .bar{gap:24px}nav{gap:20px}.brand{font-size:17px}.repo span{display:none}

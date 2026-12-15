@@ -37,7 +37,7 @@ function verifyUsage({model,usage:u,emptyAnswers}, meta) {
   assert.ok(Number.isSafeInteger(u.totalMs) && u.totalMs>0);
   assert.ok(Number.isSafeInteger(u.p95Ms) && u.p95Ms<=u.totalMs);
   assert.ok(Number.isFinite(u.medianMs) && u.medianMs>=0 && u.medianMs<=u.p95Ms);
-  assert.equal(u.currency,/^(glm|deepseek)-/.test(model) ? "CNY" : "USD");
+  assert.equal(u.currency,"USD");
   assert.ok(Number.isSafeInteger(u.estimatedInputTokens) && u.estimatedInputTokens>0);
   assert.ok(Number.isSafeInteger(u.estimatedVisibleTokens) && u.estimatedVisibleTokens>=0);
   assert.equal(u.rates.length,model==="deepseek-flash" ? 2 : 1);
@@ -92,6 +92,10 @@ export async function verifyV3(root) {
   assert.equal(meta.samplesPerModel,3*meta.taskCount);
   assert.equal(meta.modelCount,models.length);
   if (models.length) assert.match(meta.priceDate ?? "",/^\d{4}-\d{2}-\d{2}$/, "Missing usage pricing date");
+  if (models.length) {
+    assert.ok(Number.isFinite(meta.cnyPerUsd) && meta.cnyPerUsd>0);
+    assert.equal(new URL(meta.exchangeRateSource).protocol,"https:");
+  }
   assert.equal(new Set(models.map(m=>m.model)).size,models.length);
   assert.deepEqual(new Set(calibration.models),new Set(models.map(m=>m.model)));
   assert.equal(reviewCount,calibration.tasks.filter(t=>t.flags.length).length);

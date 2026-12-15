@@ -36,6 +36,10 @@ try {
     await page.locator("[data-tab=usage]").click();
     await expect(page.locator("#cost-overview")).toContainText("总额未知");
     await expect(page.locator("#usage-note")).toContainText("无法估算整轮费用");
+    await expect(page.locator("#usage-note")).toContainText("USD");
+    await expect(page.locator(".fx-source")).toHaveAttribute("href",data.meta.exchangeRateSource);
+    await expect(page.locator("#usage-method")).toContainText("1 USD 兑 "+data.meta.cnyPerUsd+" CNY");
+    await expect(page.locator("#usage-table")).not.toContainText(/[¥￥]/);
     const usage = page.locator("#usage-body tr");
     await expect(usage).toHaveCount(data.models.length);
     await expect(page.locator("#usage-method .links a")).toHaveCount(4);
@@ -55,12 +59,20 @@ try {
       await expect(row).toContainText(u.estimatedVisibleTokens.toLocaleString("zh-CN"));
       await expect(row).toContainText((u.medianMs / 1000).toFixed(2)+" 秒");
       await expect(row).toContainText(u.estimatedCost == null ? "无法估算" : "约 $"+u.estimatedCost.toFixed(2));
-      if (u.reportedUsage || u.rates.length>1) {
+      const units = row.locator(".unit-prices span");
+      await expect(units).toHaveCount(u.rates.length);
+      const dollars = n => n.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:4});
+      for(const [idx,rate] of u.rates.entries()) {
+        await expect(units.nth(idx)).toContainText(dollars(rate.inputPerMillion)+" / "+dollars(rate.outputPerMillion));
+      }
+      if (u.reportedUsage || /^(deepseek|glm)-/.test(m.model)) {
         await row.locator("button").click();
         await expect(page.locator("#dialog-title")).toHaveText(m.model);
         await expect(page.locator(".usage-stats")).toContainText("含推理估价");
+        await expect(page.locator("#dialog-body")).toContainText("USD");
+        await expect(page.locator("#dialog-body")).not.toContainText(/[¥￥]/);
         for (const rate of u.rates) {
-          await expect(page.locator("#dialog-body")).toContainText((u.currency==="USD"?"$":"¥")+rate.estimatedTextCost.toFixed(3));
+          await expect(page.locator("#dialog-body")).toContainText("$"+rate.estimatedTextCost.toFixed(4));
         }
         await expect(page.locator("#dialog-body")).toContainText(u.tokenizer.split("/")[1]);
         if (u.reportedUsage) {
@@ -81,6 +93,14 @@ try {
         await expect(row).toContainText((s.medianMs/1000).toFixed(2)+" 秒");
         if(s.estimatedCost==null) {
           await expect(row.locator(".unpriced")).toHaveText("无法估算");
+          if (i && /^(deepseek|glm)-/.test(m.model)) {
+            await row.locator("button").click();
+            for (const r of m.usage.rates) {
+              const usd=(s.estimatedInputTokens*r.inputPerMillion+s.estimatedVisibleTokens*r.outputPerMillion)/1e6;
+              await expect(page.locator("#dialog-body")).toContainText("$"+usd.toFixed(4));
+            }
+            await page.keyboard.press("Escape");
+          }
         } else {
           const amount = "约 $"+s.estimatedCost.toFixed(2);
           await expect(row.locator(".priced")).toHaveText(amount);

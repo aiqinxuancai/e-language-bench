@@ -2,7 +2,7 @@
 
 import unittest
 
-from scripts.export_usage import carbon_estimate, summary
+from scripts.export_usage import carbon_estimate, publish_prices, summary
 
 
 def sample(ms, usage=None, *, retried=False, blank=False):
@@ -17,6 +17,43 @@ def sample(ms, usage=None, *, retried=False, blank=False):
 
 
 class CostTest(unittest.TestCase):
+    def test_usd_prices_are_idempotent_and_preserve_unknown_costs(self):
+        def model(name):
+            return {
+                "model": name,
+                "usage": {
+                    "estimatedInputTokens": 40035,
+                    "estimatedVisibleTokens": 25754,
+                    "estimatedCost": None,
+                },
+            }
+
+        snapshot = {
+            "meta": {},
+            "models": [
+                model(name)
+                for name in (
+                    "deepseek-flash",
+                    "glm-5.4",
+                    "glm-5.3-flash",
+                    "gpt-6.3-astra",
+                )
+            ],
+        }
+        for _ in range(2):
+            publish_prices(snapshot)
+            for item in snapshot["models"]:
+                self.assertEqual(item["usage"]["currency"], "USD")
+                self.assertIsNone(item["usage"]["estimatedCost"])
+            ds, glm, flash, gpt = [m["usage"]["rates"] for m in snapshot["models"]]
+            self.assertEqual(len(ds), 2)
+            self.assertAlmostEqual(ds[0]["estimatedTextCost"], 0.143051 / 6.7066)
+            self.assertAlmostEqual(ds[1]["estimatedTextCost"], 0.286102 / 6.7066)
+            self.assertAlmostEqual(glm[0]["outputPerMillion"], 28 / 6.7066)
+            self.assertAlmostEqual(flash[0]["inputPerMillion"], 0.8 / 6.7066)
+            self.assertEqual(gpt[0]["inputPerMillion"], 8)
+            self.assertEqual(gpt[0]["outputPerMillion"], 40)
+
     def test_missing_usage_is_unknown(self):
         rows = [sample(1000), sample(2000)]
         self.assertIsNone(carbon_estimate(rows, 4, 20))

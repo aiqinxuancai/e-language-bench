@@ -10,7 +10,9 @@
     "featureCount": 60,
     "datasetSha256": "6dce1d889d308a311bf0cfd5d54ffe2924932ef74712e47d022ef00aaaf3823a",
     "ePackagerVersion": "v1.2.31",
-    "priceDate": "2026-12-15"
+    "priceDate": "2026-12-15",
+    "cnyPerUsd": 6.7066,
+    "exchangeRateSource": "https://www.xinhuanet.com/20261215/e380a3a2cc304adaac46324a90b024f5/c.html"
   },
   "categories": [
     {
@@ -702,17 +704,17 @@
         ],
         "calibration": null,
         "tokenizer": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
-        "currency": "CNY",
+        "currency": "USD",
         "rates": [
           {
-            "inputPerMillion": 1,
-            "outputPerMillion": 4,
-            "estimatedTextCost": 0.143051
+            "inputPerMillion": 0.14910684996868756,
+            "outputPerMillion": 0.5964273998747502,
+            "estimatedTextCost": 0.021329884
           },
           {
-            "inputPerMillion": 2,
-            "outputPerMillion": 8,
-            "estimatedTextCost": 0.286102
+            "inputPerMillion": 0.2982136999373751,
+            "outputPerMillion": 1.1928547997495005,
+            "estimatedTextCost": 0.042659768
           }
         ],
         "reportedUsage": null
@@ -1126,12 +1128,12 @@
         ],
         "calibration": null,
         "tokenizer": "zai-org/GLM-5.3-Flash",
-        "currency": "CNY",
+        "currency": "USD",
         "rates": [
           {
-            "inputPerMillion": 8,
-            "outputPerMillion": 28,
-            "estimatedTextCost": 1.066044
+            "inputPerMillion": 1.1928547997495005,
+            "outputPerMillion": 4.1749917991232515,
+            "estimatedTextCost": 0.1589544628
           }
         ],
         "reportedUsage": null
@@ -1263,12 +1265,12 @@
         ],
         "calibration": null,
         "tokenizer": "zai-org/GLM-5.3-Flash",
-        "currency": "CNY",
+        "currency": "USD",
         "rates": [
           {
-            "inputPerMillion": 0.8,
-            "outputPerMillion": 2.8,
-            "estimatedTextCost": 0.1068368
+            "inputPerMillion": 0.11928547997495005,
+            "outputPerMillion": 0.41749917991232516,
+            "estimatedTextCost": 0.0159300987
           }
         ],
         "reportedUsage": null

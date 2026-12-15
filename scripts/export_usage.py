@@ -30,6 +30,9 @@ VOCAB_HASHES = {
 }
 # Public standard rates per million uncached input / output tokens.
 PRICE_DATE = "2026-12-15"
+# USD/CNY central parity for PRICE_DATE. Keep native list prices in PRICES.
+CNY_PER_USD = 6.7066
+FX_SOURCE = "https://www.xinhuanet.com/20261215/e380a3a2cc304adaac46324a90b024f5/c.html"
 PRICES = {
     "deepseek-flash": (DS, "CNY", [(1, 4), (2, 8)]),  # off-peak, peak
     "glm-5.3-flash": (GLM, "CNY", [(0.8, 2.8)]),
@@ -41,6 +44,35 @@ PRICES = {
     "gemini-4-neon": (GEMMA, "USD", [(3, 15)]),
     "gemini-4-hydrogen": (GEMMA, "USD", [(1.5, 7.5)]),
 }
+
+
+def usd_rates(model):
+    _, currency, native = PRICES[model]
+    if currency == "USD":
+        return native
+    if currency != "CNY":
+        raise ValueError(f"Unsupported rate currency: {currency}")
+    return [(i / CNY_PER_USD, o / CNY_PER_USD) for i, o in native]
+
+
+def publish_prices(snapshot):
+    """Price the existing token totals in USD without changing usage or scores."""
+    snapshot["meta"].update(
+        priceDate=PRICE_DATE, cnyPerUsd=CNY_PER_USD, exchangeRateSource=FX_SOURCE
+    )
+    for row in snapshot["models"]:
+        usage = row["usage"]
+        inputs = usage["estimatedInputTokens"]
+        outputs = usage["estimatedVisibleTokens"]
+        usage["currency"] = "USD"
+        usage["rates"] = [
+            {
+                "inputPerMillion": i,
+                "outputPerMillion": o,
+                "estimatedTextCost": round((inputs * i + outputs * o) / 1_000_000, 10),
+            }
+            for i, o in usd_rates(row["model"])
+        ]
 
 
 def vocabulary(repo, download=False):
@@ -152,7 +184,7 @@ def summary(samples):
 
 
 def summarize(row, meta, items):
-    repo, currency, rates = PRICES[row["model"]]
+    repo = PRICES[row["model"]][0]
     tokenizer = encoder(repo)
 
     def count(text):
@@ -234,27 +266,15 @@ def summarize(row, meta, items):
         raise ValueError(f"Coverage mismatch for {run_id}")
     calibration = None
     if row["model"] == "gemini-4-carbon":
-        calibration = carbon_estimate(samples, *rates[0])
-    total = summary(samples)
-    inputs = total["estimatedInputTokens"]
-    outputs = total["estimatedVisibleTokens"]
+        calibration = carbon_estimate(samples, *usd_rates(row["model"])[0])
     return {
-        **total,
+        **summary(samples),
         "rounds": [
             summary([s for s in samples if s["index"] == index])
             for index in range(1, manifest["samples_per_task"] + 1)
         ],
         "calibration": calibration,
         "tokenizer": repo,
-        "currency": currency,
-        "rates": [
-            {
-                "inputPerMillion": i,
-                "outputPerMillion": o,
-                "estimatedTextCost": round((inputs * i + outputs * o) / 1_000_000, 7),
-            }
-            for i, o in rates
-        ],
         "reportedUsage": observed if observed["samples"] else None,
     }
 
@@ -280,7 +300,7 @@ def main():
     items = tasks(ROOT, {"dataset": "benchmarks/v3/suite.json"})
     for row in snapshot["models"]:
         row["usage"] = summarize(row, meta, items)
-    meta["priceDate"] = PRICE_DATE
+    publish_prices(snapshot)
     write_json(path, snapshot)
 
 

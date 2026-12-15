@@ -71,7 +71,7 @@ function paintUsage(){
   const {models,meta}=state.data;
   $("#usage-body").innerHTML=usageRows(models,order,identity,state.round);
   $("#cost-overview").innerHTML=costOverview(models,state.round,esc);
-  $("#usage-note").innerHTML=`每个模型 ${state.round?meta.taskCount:meta.samplesPerModel} 份回答。耗时为实测，输入与正文 token 由本地分词估算。<strong>缺少推理记录的模型无法估算整轮费用。</strong>`;
+  $("#usage-note").innerHTML=`所有价格均为美元（USD），单价按每百万 token 计算。每个模型 ${state.round?meta.taskCount:meta.samplesPerModel} 份回答。耗时为实测，输入与正文 token 由本地分词估算。<strong>缺少推理记录的模型无法估算整轮费用。</strong>`;
   $$("[data-round]").forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.round)===state.round));
 }
 function matrix(){

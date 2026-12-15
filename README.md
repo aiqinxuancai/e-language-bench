@@ -105,7 +105,7 @@ Carbon 的输出含推理与正文。对缺少计数且没有重试的 129 份�
 > [!NOTE]
 > 实际账单无法从正文还原。详情中的文本估价不含隐藏推理、消息封装、额外请求与折扣。GLM-5.4 借用 GLM-5.3-Flash 词表，GPT 和 Gemini 分别使用 GPT-OSS 20B 与 Gemma 4 E4B 近似计数。DeepSeek 和 GLM-5.3-Flash 使用对应版本的公开词表。
 
-单价取自 2026-12-15 的 [DeepSeek](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)、[智谱](https://open.bigmodel.cn/pricing)、[OpenAI](https://developers.openai.com/api/docs/pricing/) 和 [Google](https://ai.google.dev/gemini-api/docs/pricing) 公开定价。维护者更新费率时同步修改 `scripts/export_usage.py` 的 `PRICE_DATE` 与 `PRICES`。
+单价取自 2026-12-15 的 [DeepSeek](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)、[智谱](https://open.bigmodel.cn/pricing)、[OpenAI](https://developers.openai.com/api/docs/pricing/) 和 [Google](https://ai.google.dev/gemini-api/docs/pricing) 公开定价。网页和公开快照统一以 USD 计价。DeepSeek 和智谱的人民币单价按[当日汇率中间价](https://www.xinhuanet.com/20261215/e380a3a2cc304adaac46324a90b024f5/c.html)折算，1 USD 兑 6.7066 CNY。按原始精度计算费用，最后再按显示精度取舍。维护者更新价格时同步核对 `scripts/export_usage.py` 中的原币单价、定价日、汇率和来源。
 
 ### 仅统计已有响应
 
