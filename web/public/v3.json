@@ -131,7 +131,7 @@
         "estimatedVisibleTokens": 22222,
         "usageSamples": 0,
         "retriedSamples": 11,
-        "estimatedCost": null,
+        "estimatedCost": 3.30036,
         "rounds": [
           {
             "samples": 54,
@@ -168,16 +168,31 @@
           }
         ],
         "calibration": null,
+        "meter": {
+          "inputTokens": 15275,
+          "outputTokens": 24448,
+          "cachedTokens": 0,
+          "reasoningTokens": 16431,
+          "samples": 54,
+          "totalMs": 674131,
+          "medianMs": 9882.5,
+          "p95Ms": 33797,
+          "source": "supplemental",
+          "ratePeriod": "standard",
+          "costUsd": 1.10012
+        },
         "tokenizer": "openai/gpt-oss-20b",
+        "reportedUsage": null,
         "currency": "USD",
+        "priceSource": "https://developers.openai.com/api/docs/pricing/",
         "rates": [
           {
             "inputPerMillion": 8,
             "outputPerMillion": 40,
+            "cachedPerMillion": 0.4,
             "estimatedTextCost": 1.24252
           }
-        ],
-        "reportedUsage": null
+        ]
       }
     },
     {
@@ -301,16 +316,19 @@
           }
         ],
         "calibration": null,
+        "meter": null,
         "tokenizer": "google/gemma-4-E4B-it",
+        "reportedUsage": null,
         "currency": "USD",
+        "priceSource": "https://ai.google.dev/gemini-api/docs/pricing",
         "rates": [
           {
             "inputPerMillion": 3,
             "outputPerMillion": 15,
+            "cachedPerMillion": 0.15,
             "estimatedTextCost": 0.558546
           }
-        ],
-        "reportedUsage": null
+        ]
       }
     },
     {
@@ -397,7 +415,7 @@
         "estimatedVisibleTokens": 24226,
         "usageSamples": 0,
         "retriedSamples": 16,
-        "estimatedCost": null,
+        "estimatedCost": 1.20738,
         "rounds": [
           {
             "samples": 54,
@@ -434,16 +452,31 @@
           }
         ],
         "calibration": null,
+        "meter": {
+          "inputTokens": 15275,
+          "outputTokens": 37191,
+          "cachedTokens": 0,
+          "reasoningTokens": 28213,
+          "samples": 54,
+          "totalMs": 730663,
+          "medianMs": 11687.5,
+          "p95Ms": 35344,
+          "source": "supplemental",
+          "ratePeriod": "standard",
+          "costUsd": 0.40246
+        },
         "tokenizer": "openai/gpt-oss-20b",
+        "reportedUsage": null,
         "currency": "USD",
+        "priceSource": "https://developers.openai.com/api/docs/pricing/",
         "rates": [
           {
             "inputPerMillion": 2,
             "outputPerMillion": 10,
+            "cachedPerMillion": 0.1,
             "estimatedTextCost": 0.33067
           }
-        ],
-        "reportedUsage": null
+        ]
       }
     },
     {
@@ -567,16 +600,19 @@
           }
         ],
         "calibration": null,
+        "meter": null,
         "tokenizer": "google/gemma-4-E4B-it",
+        "reportedUsage": null,
         "currency": "USD",
+        "priceSource": "https://ai.google.dev/gemini-api/docs/pricing",
         "rates": [
           {
             "inputPerMillion": 1.5,
             "outputPerMillion": 7.5,
+            "cachedPerMillion": 0.075,
             "estimatedTextCost": 0.2599905
           }
-        ],
-        "reportedUsage": null
+        ]
       }
     },
     {
@@ -666,7 +702,7 @@
         "estimatedVisibleTokens": 25754,
         "usageSamples": 0,
         "retriedSamples": 0,
-        "estimatedCost": null,
+        "estimatedCost": 0.7169612263,
         "rounds": [
           {
             "samples": 54,
@@ -703,21 +739,37 @@
           }
         ],
         "calibration": null,
+        "meter": {
+          "inputTokens": 14965,
+          "outputTokens": 197543,
+          "cachedTokens": 3818,
+          "reasoningTokens": 188415,
+          "samples": 54,
+          "totalMs": 917866,
+          "medianMs": 12320.5,
+          "p95Ms": 46750,
+          "source": "supplemental",
+          "ratePeriod": "peak",
+          "costUsd": 0.2389870754
+        },
         "tokenizer": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+        "reportedUsage": null,
         "currency": "USD",
+        "priceSource": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
         "rates": [
           {
             "inputPerMillion": 0.14910684996868756,
             "outputPerMillion": 0.5964273998747502,
+            "cachedPerMillion": 0.0029821369993737515,
             "estimatedTextCost": 0.021329884
           },
           {
             "inputPerMillion": 0.2982136999373751,
             "outputPerMillion": 1.1928547997495005,
+            "cachedPerMillion": 0.005964273998747503,
             "estimatedTextCost": 0.042659768
           }
-        ],
-        "reportedUsage": null
+        ]
       }
     },
     {
@@ -847,15 +899,8 @@
           "leaveOneOutMaeTokens": 691,
           "retryOutputTokens": 9120
         },
+        "meter": null,
         "tokenizer": "google/gemma-4-E4B-it",
-        "currency": "USD",
-        "rates": [
-          {
-            "inputPerMillion": 4,
-            "outputPerMillion": 20,
-            "estimatedTextCost": 0.669288
-          }
-        ],
         "reportedUsage": {
           "samples": 26,
           "totalTokens": 266574,
@@ -865,7 +910,17 @@
           "candidateSamples": 23,
           "candidateTokens": 3884,
           "estimatedCandidateTokens": 4018
-        }
+        },
+        "currency": "USD",
+        "priceSource": "https://ai.google.dev/gemini-api/docs/pricing",
+        "rates": [
+          {
+            "inputPerMillion": 4,
+            "outputPerMillion": 20,
+            "cachedPerMillion": 0.2,
+            "estimatedTextCost": 0.669288
+          }
+        ]
       }
     },
     {
@@ -954,7 +1009,7 @@
         "estimatedVisibleTokens": 23242,
         "usageSamples": 0,
         "retriedSamples": 16,
-        "estimatedCost": null,
+        "estimatedCost": 0.395505,
         "rounds": [
           {
             "samples": 54,
@@ -991,16 +1046,31 @@
           }
         ],
         "calibration": null,
+        "meter": {
+          "inputTokens": 15275,
+          "outputTokens": 23312,
+          "cachedTokens": 0,
+          "reasoningTokens": 15260,
+          "samples": 54,
+          "totalMs": 554946,
+          "medianMs": 9054.0,
+          "p95Ms": 21125,
+          "source": "supplemental",
+          "ratePeriod": "standard",
+          "costUsd": 0.131835
+        },
         "tokenizer": "openai/gpt-oss-20b",
+        "reportedUsage": null,
         "currency": "USD",
+        "priceSource": "https://developers.openai.com/api/docs/pricing/",
         "rates": [
           {
             "inputPerMillion": 1,
             "outputPerMillion": 5,
+            "cachedPerMillion": 0.05,
             "estimatedTextCost": 0.160415
           }
-        ],
-        "reportedUsage": null
+        ]
       }
     },
     {
@@ -1090,7 +1160,7 @@
         "estimatedVisibleTokens": 26433,
         "usageSamples": 0,
         "retriedSamples": 0,
-        "estimatedCost": null,
+        "estimatedCost": 0.3500891659,
         "rounds": [
           {
             "samples": 54,
@@ -1127,16 +1197,31 @@
           }
         ],
         "calibration": null,
+        "meter": {
+          "inputTokens": 14282,
+          "outputTokens": 23953,
+          "cachedTokens": 384,
+          "reasoningTokens": 15634,
+          "samples": 54,
+          "totalMs": 321089,
+          "medianMs": 4140.5,
+          "p95Ms": 13359,
+          "source": "supplemental",
+          "ratePeriod": "standard",
+          "costUsd": 0.1166963886
+        },
         "tokenizer": "zai-org/GLM-5.3-Flash",
+        "reportedUsage": null,
         "currency": "USD",
+        "priceSource": "https://open.bigmodel.cn/pricing",
         "rates": [
           {
             "inputPerMillion": 1.1928547997495005,
             "outputPerMillion": 4.1749917991232515,
+            "cachedPerMillion": 0.2982136999373751,
             "estimatedTextCost": 0.1589544628
           }
-        ],
-        "reportedUsage": null
+        ]
       }
     },
     {
@@ -1227,7 +1312,7 @@
         "estimatedVisibleTokens": 26516,
         "usageSamples": 0,
         "retriedSamples": 18,
-        "estimatedCost": null,
+        "estimatedCost": 0.1567244804,
         "rounds": [
           {
             "samples": 54,
@@ -1264,16 +1349,31 @@
           }
         ],
         "calibration": null,
+        "meter": {
+          "inputTokens": 14282,
+          "outputTokens": 121049,
+          "cachedTokens": 0,
+          "reasoningTokens": 112391,
+          "samples": 54,
+          "totalMs": 2519717,
+          "medianMs": 13539.0,
+          "p95Ms": 243953,
+          "source": "supplemental",
+          "ratePeriod": "standard",
+          "costUsd": 0.0522414935
+        },
         "tokenizer": "zai-org/GLM-5.3-Flash",
+        "reportedUsage": null,
         "currency": "USD",
+        "priceSource": "https://open.bigmodel.cn/pricing",
         "rates": [
           {
             "inputPerMillion": 0.11928547997495005,
             "outputPerMillion": 0.41749917991232516,
+            "cachedPerMillion": 0.03429457549279814,
             "estimatedTextCost": 0.0159300987
           }
-        ],
-        "reportedUsage": null
+        ]
       }
     }
   ],

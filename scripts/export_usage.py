@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import math
+import re
 import statistics
 import sys
 from functools import cache
@@ -33,26 +34,148 @@ PRICE_DATE = "2026-12-15"
 # USD/CNY central parity for PRICE_DATE. Keep native list prices in PRICES.
 CNY_PER_USD = 6.7066
 FX_SOURCE = "https://www.xinhuanet.com/20261215/e380a3a2cc304adaac46324a90b024f5/c.html"
+DS_PRICE = "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/"
+GLM_PRICE = "https://open.bigmodel.cn/pricing"
+GPT_PRICE = "https://developers.openai.com/api/docs/pricing/"
+GEMINI_PRICE = "https://ai.google.dev/gemini-api/docs/pricing"
+# Each rate is (uncached input, output including reasoning, cached input).
 PRICES = {
-    "deepseek-flash": (DS, "CNY", [(1, 4), (2, 8)]),  # off-peak, peak
-    "glm-5.3-flash": (GLM, "CNY", [(0.8, 2.8)]),
-    "glm-5.4": (GLM, "CNY", [(8, 28)]),
-    "gpt-6.3-astra": (GPT, "USD", [(8, 40)]),
-    "gpt-6.2-sol": (GPT, "USD", [(2, 10)]),
-    "gpt-6.1-terra": (GPT, "USD", [(1, 5)]),
-    "gemini-4-carbon": (GEMMA, "USD", [(4, 20)]),
-    "gemini-4-neon": (GEMMA, "USD", [(3, 15)]),
-    "gemini-4-hydrogen": (GEMMA, "USD", [(1.5, 7.5)]),
+    "deepseek-flash": (
+        DS,
+        "CNY",
+        DS_PRICE,
+        [(1, 4, 0.02), (2, 8, 0.04)],
+    ),  # off-peak, peak
+    "glm-5.3-flash": (GLM, "CNY", GLM_PRICE, [(0.8, 2.8, 0.23)]),
+    "glm-5.4": (GLM, "CNY", GLM_PRICE, [(8, 28, 2)]),
+    "gpt-6.3-astra": (GPT, "USD", GPT_PRICE, [(8, 40, 0.40)]),
+    "gpt-6.2-sol": (GPT, "USD", GPT_PRICE, [(2, 10, 0.10)]),
+    "gpt-6.1-terra": (GPT, "USD", GPT_PRICE, [(1, 5, 0.05)]),
+    "gemini-4-carbon": (GEMMA, "USD", GEMINI_PRICE, [(4, 20, 0.20)]),
+    "gemini-4-neon": (GEMMA, "USD", GEMINI_PRICE, [(3, 15, 0.15)]),
+    "gemini-4-hydrogen": (GEMMA, "USD", GEMINI_PRICE, [(1.5, 7.5, 0.075)]),
 }
 
 
+def metered_tokens(usage):
+    """Normalize provider counters without adding reasoning or cache hits twice."""
+    if "promptTokenCount" in usage and "totalTokenCount" in usage:
+        prompt = usage["promptTokenCount"]
+        output = usage["totalTokenCount"] - prompt
+        cached = usage.get("cachedContentTokenCount")
+        reasoning = usage.get("thoughtsTokenCount")
+    elif "input_tokens" in usage and "output_tokens" in usage:
+        prompt, output = usage["input_tokens"], usage["output_tokens"]
+        cached = usage.get("cached_tokens")
+        reasoning = usage.get("reasoning_tokens")
+        misses = usage.get("cache_miss_tokens")
+        if cached is not None and misses is not None and cached + misses != prompt:
+            raise ValueError("Inconsistent cached input count")
+        if usage.get("total_tokens", prompt + output) != prompt + output:
+            raise ValueError("Inconsistent total token count")
+    else:
+        return None
+    if any(type(n) is not int or n < 0 for n in (prompt, output)):
+        raise ValueError("Invalid token count")
+    for count, maximum in [(cached, prompt), (reasoning, output)]:
+        if count is not None and (type(count) is not int or not 0 <= count <= maximum):
+            raise ValueError("Invalid token subset")
+    return {
+        "inputTokens": prompt,
+        "outputTokens": output,
+        "cachedTokens": cached,
+        "reasoningTokens": reasoning,
+    }
+
+
+def meter_totals(responses):
+    rows = [metered_tokens(r.get("usage", {})) for r in responses]
+    if not rows or any(r is None for r in rows):
+        return None
+    counts = {
+        key: sum(r[key] for r in rows)
+        if all(r[key] is not None for r in rows)
+        else None
+        for key in rows[0]
+    }
+    return {**counts, **latency([r["elapsed_ms"] for r in responses])}
+
+
+def cost_from_counts(counts, rate):
+    hits = counts["cachedTokens"] or 0
+    return (
+        (counts["inputTokens"] - hits) * rate["inputPerMillion"]
+        + hits * rate["cachedPerMillion"]
+        + counts["outputTokens"] * rate["outputPerMillion"]
+    ) / 1_000_000
+
+
+def read_meter(row, items, meta, prefix):
+    """Only accept a complete independent one-sample run with matching task identities."""
+    folder = ROOT / "results" / (prefix + row["model"])
+    manifest = load_json(folder / "manifest.json")
+    source = load_json(
+        ROOT / "results" / Path(row["reportUrl"]).parent.name / "manifest.json"
+    )
+    fields = (
+        "model",
+        "reasoning_effort",
+        "protocol",
+        "base_url",
+        "tasks",
+        "system_hash",
+        "dataset_sha256",
+    )
+    if (
+        any(manifest[k] != source[k] for k in fields)
+        or manifest["samples_per_task"] != 1
+        or manifest["dataset_sha256"] != meta["datasetSha256"]
+        or manifest["tasks"] != [t.id for t in items]
+    ):
+        raise ValueError("Metering run mismatch for " + row["model"])
+    card = load_json(folder / "scorecard.json")
+    if (
+        card["run_status"] != "complete"
+        or card["completed_records"] != meta["taskCount"]
+        or card["infrastructure_failures"] != 0
+    ):
+        raise ValueError("Incomplete metering run for " + row["model"])
+    responses = []
+    for task in items:
+        name = task.id + "-1.json"
+        r = cached_response(folder / "responses" / name, manifest, task, 1)
+        record = load_json(folder / "records" / name)
+        if (
+            not r
+            or not r["ok"]
+            or r.get("observed") not in row["observedModels"]
+            or record["id"] != task.id
+            or record["sample"] != 1
+            or record["content_sha256"] != digest(r["content"])
+            or record["elapsed_ms"] != r["elapsed_ms"]
+        ):
+            raise ValueError("Missing or mismatched metering sample " + name)
+        if (
+            r["identity"]
+            != load_json(ROOT / "results" / source["run_id"] / "responses" / name)[
+                "identity"
+            ]
+        ):
+            raise ValueError("Different metering prompt " + name)
+        responses.append(r)
+    totals = meter_totals(responses)
+    if not totals or totals["samples"] != meta["taskCount"]:
+        raise ValueError("Incomplete counters for " + row["model"])
+    return totals
+
+
 def usd_rates(model):
-    _, currency, native = PRICES[model]
+    _, currency, _, native = PRICES[model]
     if currency == "USD":
         return native
     if currency != "CNY":
         raise ValueError(f"Unsupported rate currency: {currency}")
-    return [(i / CNY_PER_USD, o / CNY_PER_USD) for i, o in native]
+    return [tuple(value / CNY_PER_USD for value in rate) for rate in native]
 
 
 def publish_prices(snapshot):
@@ -64,15 +187,29 @@ def publish_prices(snapshot):
         usage = row["usage"]
         inputs = usage["estimatedInputTokens"]
         outputs = usage["estimatedVisibleTokens"]
+        model = row["model"]
         usage["currency"] = "USD"
+        usage["priceSource"] = PRICES[model][2]
         usage["rates"] = [
             {
                 "inputPerMillion": i,
                 "outputPerMillion": o,
+                "cachedPerMillion": cache_rate,
                 "estimatedTextCost": round((inputs * i + outputs * o) / 1_000_000, 10),
             }
-            for i, o in usd_rates(row["model"])
+            for i, o, cache_rate in usd_rates(model)
         ]
+        if meter := usage.get("meter"):
+            # Use peak rates for the DeepSeek comparison, holding rates fixed across rounds.
+            meter["source"] = (
+                "scored" if meter["samples"] == usage["samples"] else "supplemental"
+            )
+            meter["ratePeriod"] = "peak" if model == "deepseek-flash" else "standard"
+            total = cost_from_counts(meter, usage["rates"][-1])
+            meter["costUsd"] = round(total, 10)
+            usage["estimatedCost"] = round(
+                total * usage["samples"] / meter["samples"], 10
+            )
 
 
 def vocabulary(repo, download=False):
@@ -169,7 +306,7 @@ def carbon_estimate(samples, input_rate, output_rate):
 
 
 def summary(samples):
-    known = [s for s in samples if s["usage"]]
+    known = [s for s in samples if s["usage"] or s.get("metered")]
     estimated = all("cost" in s for s in samples)
     return {
         **latency([s["ms"] for s in samples]),
@@ -203,6 +340,7 @@ def summarize(row, meta, items):
         raise ValueError(f"Run mismatch for {run_id}")
 
     samples = []
+    responses = []
     empty = 0
     observed = {
         "samples": 0,
@@ -234,6 +372,7 @@ def summarize(row, meta, items):
                 or record["elapsed_ms"] < 0
             ):
                 raise ValueError(f"Sample mismatch for {run_id}/{name}")
+            responses.append(response)
             visible = count(response["content"])
             blank = not response["content"].strip()
             empty += blank
@@ -246,6 +385,7 @@ def summarize(row, meta, items):
                     "blank": blank,
                     "visible": visible,
                     "prompt": prompt,
+                    "metered": metered_tokens(usage) is not None,
                     "usage": usage
                     if "thoughtsTokenCount" in usage and "totalTokenCount" in usage
                     else None,
@@ -265,8 +405,9 @@ def summarize(row, meta, items):
     if len(samples) != meta["samplesPerModel"] or empty != row["emptyAnswers"]:
         raise ValueError(f"Coverage mismatch for {run_id}")
     calibration = None
-    if row["model"] == "gemini-4-carbon":
-        calibration = carbon_estimate(samples, *usd_rates(row["model"])[0])
+    measured = meter_totals(responses)
+    if not measured and row["model"] == "gemini-4-carbon":
+        calibration = carbon_estimate(samples, *usd_rates(row["model"])[0][:2])
     return {
         **summary(samples),
         "rounds": [
@@ -274,6 +415,7 @@ def summarize(row, meta, items):
             for index in range(1, manifest["samples_per_task"] + 1)
         ],
         "calibration": calibration,
+        "meter": measured,
         "tokenizer": repo,
         "reportedUsage": observed if observed["samples"] else None,
     }
@@ -285,6 +427,9 @@ def main():
         "--prepare",
         action="store_true",
         help="Only download and verify public vocabularies",
+    )
+    parser.add_argument(
+        "--meter-prefix", help="Prefix for separate one-round usage measurements"
     )
     args = parser.parse_args()
     if args.prepare:
@@ -298,8 +443,18 @@ def main():
     if tree_hash(ROOT / "benchmarks/v3") != meta["datasetSha256"]:
         raise ValueError("Dataset differs from published scores")
     items = tasks(ROOT, {"dataset": "benchmarks/v3/suite.json"})
+    if args.meter_prefix and not re.fullmatch(
+        r"[A-Za-z0-9][A-Za-z0-9._-]*", args.meter_prefix
+    ):
+        parser.error("Invalid metering prefix")
     for row in snapshot["models"]:
         row["usage"] = summarize(row, meta, items)
+        if (
+            args.meter_prefix
+            and row["model"].startswith(("glm-", "deepseek-", "gpt-"))
+            and not row["usage"]["meter"]
+        ):
+            row["usage"]["meter"] = read_meter(row, items, meta, args.meter_prefix)
     publish_prices(snapshot)
     write_json(path, snapshot)
 

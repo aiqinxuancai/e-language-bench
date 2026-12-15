@@ -1,6 +1,6 @@
 # E-Language Bench · 易语言模型基准
 
-[在线排行榜](https://e-language-bench.apptest.dev/) · [费用与耗时](https://e-language-bench.apptest.dev/#usage) · [评测方法](https://e-language-bench.apptest.dev/#scoring) · [V3 校准报告](docs/v3-calibration.md) · [设计文档](docs/v3-deep-benchmark-plan.md)
+[在线排行榜](https://e-language-bench.apptest.dev/) · [评测方法](https://e-language-bench.apptest.dev/#scoring) · [V3 校准报告](docs/v3-calibration.md) · [设计文档](docs/v3-deep-benchmark-plan.md)
 
 V3 评测模型写出的易语言程序能否在真实 IDE 中编译、运行并给出正确答案。每题先用参考解、等价解和错误变体校验测试本身。网站仅展示当前候选题库的校准结果。
 
@@ -85,29 +85,23 @@ py -3.11 -m elang_bench report cal-deepseek-flash --rescore
 
 **运行隔离**采用 Windows Job Object、每用例独立工作目录、最小环境、单进程、256 MB 内存、5 秒单例时限、单链每题 60 秒、64 KB 输出上限以及静态命令检查。未启用 AppContainer 或虚拟机隔离，Job Object 本身不提供网络和文件系统隔离。没有修改 Defender 设置。
 
-## 费用与耗时
+## 主榜耗时和估费
 
-[在线对比](https://e-language-bench.apptest.dev/#usage) 按样本编号分轮展示。每个模型每轮 54 份，三轮合计 162 份。续跑复用的回答只计一次。账户跨批次的消费、失败重试与被覆盖的请求无法分摊到这 1,458 份留存样本。
+[在线排行榜](https://e-language-bench.apptest.dev/) 展示每个模型原有 162 份回答的单次请求耗时中位数，以及三轮回答的含推理估算费用（USD）。耗时包括客户端等待与该次请求内的重试。费用不含失败尝试和其他批次，实际扣费以服务商账单为准。
 
-**整轮费用只对 Gemini 4 Carbon 给出含推理的粗估。** 其他 8 个模型没有可校准的推理用量，九模型总额未知。点击模型可查看仅输入和正文的费用。
-
-| 指标 | 数据来源与计算方式 |
+| 模型 | 本次估算依据 |
 | --- | --- |
-| 请求耗时 | 每份保留响应的 `elapsed_ms`，含该请求内的重试与等待。P95 取耗时升序第 ⌈0.95 × 样本数⌉ 个值。累计时长包含并发重叠 |
-| 输入与正文 | 重建系统指令和完整题面，对照原请求身份，逐条校验回答摘要并在本地分词。输入和正文分开计数 |
-| 文本估价 | 输入和正文各自乘以对应的每百万 token 单价，相加后除以一百万。按未命中缓存计价，DeepSeek 给出闲时和高峰两种结果 |
-| 含推理估价 | Carbon 有 26 份回答保留了接口计数，按总量扣除推理和正文得到输入量。另 136 份的输入在本地分词，输出按同模型记录推算 |
+| DeepSeek、两款 GLM、三款 GPT | 独立补测一轮 54 题，按接口计数和公开单价计算一轮费用，再乘以 3。保留原榜成绩和耗时 |
+| Gemini 4 Carbon | 沿用原有 26 份计数与同模型请求耗时的粗估 |
+| Gemini 4 Neon、Hydrogen | 缺少计数，显示「—」 |
 
-Carbon 的输出含推理与正文。对缺少计数且没有重试的 129 份回答，采用 26 份有记录样本的输出速度中位数乘以请求时长，并将结果限制在可见正文量至 16,384 个 token 之间。7 份有重试的回答含等待时间，采用有计数的非空回答的平均输出量。
-
-逐一留出 26 份记录做验证，每次用其余 25 份计算速度中位数，得到单份输出量的平均绝对误差为 691 个 token。样本集中在采样后期，服务速度、网络和请求方式的变化会影响外推，不能用这个误差推断整轮账单的误差范围。
-
-> [!NOTE]
-> 实际账单无法从正文还原。详情中的文本估价不含隐藏推理、消息封装、额外请求与折扣。GLM-5.4 借用 GLM-5.3-Flash 词表，GPT 和 Gemini 分别使用 GPT-OSS 20B 与 Gemma 4 E4B 近似计数。DeepSeek 和 GLM-5.3-Flash 使用对应版本的公开词表。
+每次新评测都要记录请求起始时间、耗时、重试、输入、输出、缓存命中、推理和总 token 数，保留接口未提供的字段为空。流式响应也要收集最终用量。输出计数已含推理，命中缓存的输入单独计价。详见[基准记录要求](docs/v3-deep-benchmark-plan.md#61-用量耗时和估费记录要求)。
 
 单价取自 2026-12-15 的 [DeepSeek](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)、[智谱](https://open.bigmodel.cn/pricing)、[OpenAI](https://developers.openai.com/api/docs/pricing/) 和 [Google](https://ai.google.dev/gemini-api/docs/pricing) 公开定价。网页和公开快照统一以 USD 计价。DeepSeek 和智谱的人民币单价按[当日汇率中间价](https://www.xinhuanet.com/20261215/e380a3a2cc304adaac46324a90b024f5/c.html)折算，1 USD 兑 6.7066 CNY。按原始精度计算费用，最后再按显示精度取舍。维护者更新价格时同步核对 `scripts/export_usage.py` 中的原币单价、定价日、汇率和来源。
 
 ### 仅统计已有响应
+
+当前榜单使用本地 `meter-v3-` 前缀的独立测量记录。后续报告有完整用量时省略 `--meter-prefix`，直接按评分批次的全部接口计数估价。
 
 已有 `results/` 和对应的 `web/public/v3.json` 时，可直接执行以下步骤。首次准备下载公开词表并校验 SHA-256。统计阶段离线运行，无需密钥或 IDE，不会采样、执行回答或重算分数。
 
@@ -117,7 +111,7 @@ py -3.11 -m pip install tokenizers==0.23.3
 py -3.11 scripts/export_usage.py --prepare
 
 # 读取已有记录，在网页快照中填入汇总值
-py -3.11 scripts/export_usage.py
+py -3.11 scripts/export_usage.py --meter-prefix meter-v3-
 ```
 
 ## 开发和发布
@@ -138,7 +132,7 @@ py -3.11 -m unittest discover -s tests -p test_v3.py -v
 # 维护者使用本地 cal-* 结果生成公开快照
 py -3.11 scripts/export_v3.py --public
 # 先按上节说明准备词表，每次导出新快照后补入用量
-py -3.11 scripts/export_usage.py
+py -3.11 scripts/export_usage.py --meter-prefix meter-v3-
 
 # Node.js 24，在仓库根目录执行
 npm ci

@@ -1,6 +1,5 @@
 import { createIcons, Search, X, ArrowUpRight, ChevronRight, ChevronDown, ChevronUp, ArrowDownUp,
   CheckCheck, Terminal, Trophy, Grid2X2, Info, ExternalLink } from "lucide";
-import { usageDetails, usageRows, usageMethod, costOverview, roundName } from "./usage.js";
 import "./styles.css";
 
 const $ = (sel) => document.querySelector(sel);
@@ -13,7 +12,9 @@ const draw = () => createIcons({icons:{Search,X,ArrowUpRight,ChevronRight,Chevro
 const pct = v => v == null ? "—" : (v*100).toFixed(1)+"%";
 const score = v => v == null ? "—" : v.toFixed(2);
 const bar = (v) => `<div class="track"><div style="width:${Math.min(100,Math.max(0,v))}%"></div></div>`;
-const state = {data:null, round:0, sort:"total", desc:true, query:""};
+const seconds = u => (u.medianMs/1000).toFixed(2)+" 秒";
+const cost = u => u.estimatedCost == null ? "—" : "$"+u.estimatedCost.toFixed(u.estimatedCost<1?3:2);
+const state = {data:null, sort:"total", desc:true, query:""};
 function baselineDelta(m){
   const base=state.data.models.find(row=>row.model==="deepseek-flash");
   if (!base) return "";
@@ -44,35 +45,38 @@ function paintMetrics(){
         `<span style="height:${Math.max(4,m[key]*(i?100:1))}%"></span>`).join("")}</div></article>`;
   }).join("");
 }
+function compareModels(a,b){
+  const key=state.sort;
+  const value=m=>["medianMs","estimatedCost"].includes(key)?m.usage[key]:m[key];
+  const x=value(a),y=value(b);
+  if(x==null || y==null)return Number(x==null)-Number(y==null) || a.rank-b.rank;
+  return (state.desc?-1:1)*(x-y) || a.rank-b.rank;
+}
 function paintRanking(){
   const {models} = state.data;
   const q = state.query.trim().toLowerCase();
   const rows = models.filter(m=>[m.model,m.provider,m.effort].join(" ").toLowerCase().includes(q))
-    .toSorted((a,b)=>(state.desc?-1:1)*(a[state.sort]-b[state.sort]) || a.rank-b.rank);
-  const fields = [["total","综合得分"],["passAt1","严格通过率"],["compileRate","编译成功率"],
-    ["contractRate","契约失败率"],["divergences","工具链分歧"]];
+    .toSorted(compareModels);
+  const fields = [["total","综合得分","得分"],["passAt1","严格通过率","通过率"],["compileRate","编译成功率","编译率"],
+    ["contractRate","契约失败率","契约失败"],["divergences","工具链分歧","分歧"],
+    ["medianMs","中位耗时","耗时"],["estimatedCost","三轮估费","估费"]];
   $("#count").textContent=rows.length;
-  $("#ranking thead").innerHTML=`<tr><th>排名</th><th>模型</th>${fields.map(([key,label],i)=>
-     `<th class="field-${i}" aria-sort="${key===state.sort?(state.desc?"descending":"ascending"):"none"}"><button data-sort="${key}">${label}${icon(key===state.sort?(state.desc?"chevron-down":"chevron-up"):"arrow-down-up")}</button></th>`).join("")}<th><span class="sr">详情</span></th></tr>`;
+  $("#ranking thead").innerHTML=`<tr><th>排名</th><th>模型</th>${fields.map(([key,label,short],i)=>
+     `<th class="field-${i}" aria-sort="${key===state.sort?(state.desc?"descending":"ascending"):"none"}"><button data-sort="${key}" aria-label="${label}"><span class="full-label">${label}</span><span class="short-label">${short}</span>${icon(key===state.sort?(state.desc?"chevron-down":"chevron-up"):"arrow-down-up")}</button></th>`).join("")}<th><span class="sr">详情</span></th></tr>`;
   $("#leaderboard-body").innerHTML=rows.map(m=>`<tr data-rank="${m.rank}">
     <td><span class="rank pos-${m.rank}">${String(m.rank).padStart(2,"0")}</span></td>
     <td><button class="model-button">${identity(m)}</button></td>
     <td class="field-0"><div class="total">${bar(m.total)}<div><b>${score(m.total)}</b>${baselineDelta(m)}</div></div></td>
     <td class="field-1">${pct(m.passAt1)}</td><td class="field-2">${pct(m.compileRate)}</td>
     <td class="field-3">${pct(m.contractRate)}</td>
-    <td class="field-4">${m.divergences}</td><td>${icon("chevron-right")}</td></tr>`).join("");
+    <td class="field-4">${m.divergences}</td>
+    <td class="field-5">${seconds(m.usage)}</td>
+    <td class="field-6" title="${m.usage.estimatedCost==null?"缺少推理用量":"三轮估算费用（USD）"}">${cost(m.usage)}</td>
+    <td>${icon("chevron-right")}</td></tr>`).join("");
   $("#empty-state").hidden = !!rows.length;
   $("#empty-state").textContent=models.length?"没有匹配的模型":"正在评测，完整成绩将在这里展示。";
-  $("#note").innerHTML=icon("info")+'<span>分差以 deepseek-flash 为基准。点击模型查看分项和逐题报告，或<a href="#usage">对比费用与耗时 ↗</a>。</span>';
+  $("#note").innerHTML=icon("info")+`<span>耗时为单次请求中位数。三轮估费覆盖 ${state.data.meta.samplesPerModel} 份回答，单位为 USD。缺少用量时显示「—」。<a href="#scoring">查看估算方法 ↗</a></span>`;
   draw();
-}
-function paintUsage(){
-  const order=$("#usage-order").value;
-  const {models,meta}=state.data;
-  $("#usage-body").innerHTML=usageRows(models,order,identity,state.round);
-  $("#cost-overview").innerHTML=costOverview(models,state.round,esc);
-  $("#usage-note").innerHTML=`所有价格均为美元（USD），单价按每百万 token 计算。每个模型 ${state.round?meta.taskCount:meta.samplesPerModel} 份回答。耗时为实测，输入与正文 token 由本地分词估算。<strong>缺少推理记录的模型无法估算整轮费用。</strong>`;
-  $$("[data-round]").forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.round)===state.round));
 }
 function matrix(){
   const {models,categories}=state.data;
@@ -84,7 +88,12 @@ function matrix(){
     <div class="panel-foot">${icon("grid-2x2")}${models.length?"各维度按百分制取题目平均分。横向滚动可查看所有维度。":"等待完整评测结果"}</div>`;
 }
 function method(){
-  const {meta,reviewCount}=state.data;
+  const {meta,reviewCount,models}=state.data;
+  const extra=models.filter(m=>m.usage.meter?.source==="supplemental");
+  const brands=[...new Set(extra.map(m=>m.provider))].join("、");
+  const basis=brands?`${esc(brands)} 按补测一轮 ${meta.taskCount} 题的接口用量乘以 3 估费。`:"";
+  const carbon=models.find(m=>m.model==="gemini-4-carbon" && m.usage.calibration);
+  const rough=carbon?`Gemini 4 Carbon 根据 ${carbon.usage.usageSamples} 份历史用量记录和请求耗时粗估。`:"";
   const weights=[["功能正确性",70,"隐藏、边界、对抗用例分别按 1、1.5、2 加权。示例不计分。"],
     ["结构约束",20,"检查参数属性、递归、禁用命令与改动范围。无约束时按功能通过率折算。"],
     ["工程规范",10,"预检零错误 4 分，往返一致 3 分，改动局部性 3 分。"]];
@@ -96,6 +105,8 @@ function method(){
     <h3>严格通过率与综合得分</h3><p>每题独立采样 3 次，先对同题取平均，再对 54 道题等权平均。通过编译、通过所有计分用例且满足所有结构约束才算严格通过。契约失败计零分，接口和环境故障等待补测。</p>
     <h3>基准与契约失败</h3><p>以官方接口返回的 deepseek-flash 为基准。分差按未四舍五入的综合得分计算。能力分仅统计响应契约合格的样本，便于单独观察格式错误的影响。编译率仅统计 50 道程序题。</p>
     <h3>采样设置</h3><p>DeepSeek 使用 max，GLM 和 Gemini 使用 high，OpenAI 的 GPT 系列使用 xhigh。Gemini 每次输出上限为 16,384 token，包含推理开销。模型完成请求但未返回正文时按空答计零。</p>
+    <h3>耗时与三轮估费</h3><p>耗时取原榜单 ${meta.samplesPerModel} 份回答的请求中位数。${basis}${rough}普通输入、缓存命中和含推理的输出分别计价。DeepSeek 采用高峰价。美元折算采用 ${esc(meta.priceDate)} 的<a class="fx-source" href="${esc(meta.exchangeRateSource)}" target="_blank" rel="noopener noreferrer">汇率中间价 ↗</a>。估费不含失败尝试，实际扣费以账单为准。</p>
+    <p>用量不足以估算费用时显示「—」。耗时和费用均不参与评分。</p>
     <h3>工具链差异</h3><p>使用易语言 5.95 IDE 静态编译并运行，e-packager ${esc(meta.ePackagerVersion)} 做差分。两条链的差异单独记录。${meta.featureCount} 个探针中，${meta.verifiedFeatures} 个双链一致。</p>
     <h3>候选题库</h3><p>当前为校准成绩。${reviewCount} 道题触发饱和、全零或低相关复核条件。题目修订后的成绩将独立建榜。</p>
     <div class="links"><a href="/conformance.json">一致性报告 ${icon("arrow-up-right")}</a><a href="/calibration.json">校准数据 ${icon("arrow-up-right")}</a></div></article>`;
@@ -113,7 +124,7 @@ function showModel(rank){
     <p class="ability">契约合格样本的能力分 <b>${score(m.ability)}</b> · API 返回 ${esc(m.observedModels.join("、")||"未声明")}</p>
     ${m.emptyAnswers?`<p class="ability">共 ${m.emptyAnswers} 次空答，含程序和预测题。其中 ${m.confirmedTokenLimitedEmpty} 次确认达到输出上限，其余未记录结束原因。</p>`:""}
     <div class="stats">${stats.map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join("")}</div>
-    ${usageDetails(m.usage,esc,location.hash==="#usage"?state.round:0)}
+    <p class="ability">单次中位耗时 ${seconds(m.usage)} · 三轮估费 ${m.usage.estimatedCost==null?"暂无数据":cost(m.usage)+" USD"}</p>
     ${list("程序题分项",breakdown)+list("难度得分",Object.entries(m.difficulty).map(([k,v])=>[k,v,100]))}
     ${list("能力分布",m.categories.map(c=>[c.label,c.score,100]))}
     <h3>失败原因</h3><div class="chips">${Object.entries(m.reasons).filter(([k])=>k!=="passed").map(([k,n])=>`<span>${esc(reasons[k]||k)} ${n}</span>`).join("")||"全部严格通过"}</div>
@@ -125,7 +136,7 @@ function showModel(rank){
   $("#model-dialog").scrollTop=0;
 }
 function view(){
-  const tab=["matrix","usage","scoring"].includes(location.hash.slice(1))?location.hash.slice(1):"leaderboard";
+  const tab=["matrix","scoring"].includes(location.hash.slice(1))?location.hash.slice(1):"leaderboard";
   $$("[data-view]").forEach(el=>el.hidden=el.dataset.view!==tab);
   $$("[data-tab]").forEach(el=>el.setAttribute("aria-current",el.dataset.tab===tab?"page":"false"));
 }
@@ -135,10 +146,6 @@ function render(){
   $("#progress").innerHTML=incomplete.length?`<div class="panel method"><h2>待补齐评测</h2><p>以下模型尚未完成全部样本，暂不参与排名。</p><div class="chips">${incomplete.map(m=>`<span>${esc(m.model)} · ${m.count} / ${meta.samplesPerModel}</span>`).join("")}</div></div>`:"";
   $("#updated").textContent="更新于 "+new Date(meta.latestResultAt).toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai"});
   paintMetrics();
-  $("#round-picker").innerHTML=Array.from({length:1+meta.samplesPerModel/meta.taskCount},(_,i)=>
-    `<button data-round="${i}">${roundName(i)}</button>`).join("");
-  $("#usage-method").innerHTML=usageMethod(state.data,esc);
-  paintUsage();
   matrix();
   method();
   paintRanking();
@@ -146,19 +153,15 @@ function render(){
 }
 document.addEventListener("click",event=>{
   const button=event.target.closest("button");
-  if(button?.hasAttribute("data-round")){
-    state.round=Number(button.dataset.round);
-    paintUsage();
-  }else if(button?.dataset.sort){
+  if(button?.dataset.sort){
     const key=button.dataset.sort;
-    state.desc=key===state.sort?!state.desc:!["contractRate","divergences"].includes(key);
+    state.desc=key===state.sort?!state.desc:!["contractRate","divergences","medianMs","estimatedCost"].includes(key);
     state.sort=key;
     paintRanking();
   }else if(event.target.closest("[data-rank]")){
     showModel(event.target.closest("[data-rank]").dataset.rank);
   }
 });
-$("#usage-order").addEventListener("change",()=>{paintUsage();draw()});
 $("#model-search").addEventListener("input",e=>{state.query=e.target.value;paintRanking()});
 $("#close").onclick=()=>$("#model-dialog").close();
 $("#model-dialog").onclick=e=>{if(e.target===$("#model-dialog"))e.target.close()};

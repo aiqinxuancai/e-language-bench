@@ -25,24 +25,46 @@ function verifyUsage({model,usage:u,emptyAnswers}, meta) {
   for (const k of ["samples","usageSamples","retriedSamples","estimatedInputTokens","estimatedVisibleTokens","totalMs"]) {
     assert.equal(sum(k),u[k],model+" rounds mismatch for "+k);
   }
-  assert.equal(u.usageSamples,u.reportedUsage?.samples ?? 0);
+  if (u.meter?.source==="scored") assert.equal(u.usageSamples,u.samples);
+  if (u.reportedUsage) assert.ok(u.usageSamples>=u.reportedUsage.samples);
   if (u.calibration) {
     const c=u.calibration;
     assert.equal(model,"gemini-4-carbon");
     assert.ok(c.observations>=2 && c.observations<=u.usageSamples);
     assert.ok(c.medianTokensPerSecond>0 && c.retryOutputTokens>0 && c.leaveOneOutMaeTokens>=0);
     assert.ok(Number.isFinite(u.estimatedCost) && Math.abs(u.estimatedCost-sum("estimatedCost"))<1e-6);
+  } else if (u.meter) {
+    const m=u.meter;
+    assert.ok(m.samples===meta.taskCount || m.samples===meta.samplesPerModel);
+    assert.equal(m.source,m.samples===u.samples?"scored":"supplemental");
+    assert.equal(m.ratePeriod,model==="deepseek-flash"?"peak":"standard");
+    for (const key of ["inputTokens","outputTokens","totalMs"]) {
+      assert.ok(Number.isSafeInteger(m[key]) && m[key]>0);
+    }
+    assert.ok(m.medianMs>=0 && m.medianMs<=m.p95Ms && m.p95Ms<=m.totalMs);
+    for (const [k,max] of [["cachedTokens",m.inputTokens],["reasoningTokens",m.outputTokens]]) {
+      assert.ok(m[k]===null || (Number.isSafeInteger(m[k]) && m[k]>=0 && m[k]<=max));
+    }
+    const rate=u.rates.at(-1);
+    const cached=m.cachedTokens??0;
+    const billed=((m.inputTokens-cached)*rate.inputPerMillion + cached*rate.cachedPerMillion +
+      m.outputTokens*rate.outputPerMillion)/1e6;
+    assert.ok(Number.isFinite(m.costUsd) && Math.abs(billed-m.costUsd)<1e-8);
+    assert.ok(Number.isFinite(u.estimatedCost) && Math.abs(u.estimatedCost-billed*u.samples/m.samples)<1e-8);
   } else assert.equal(u.estimatedCost,null);
+  if (/^(glm|deepseek|gpt)-/.test(model)) assert.ok(u.meter,model+" needs metered usage");
   assert.match(u.tokenizer,/^[\w.-]+\/[\w.-]+$/);
   assert.ok(Number.isSafeInteger(u.totalMs) && u.totalMs>0);
   assert.ok(Number.isSafeInteger(u.p95Ms) && u.p95Ms<=u.totalMs);
   assert.ok(Number.isFinite(u.medianMs) && u.medianMs>=0 && u.medianMs<=u.p95Ms);
   assert.equal(u.currency,"USD");
+  assert.equal(new URL(u.priceSource).protocol,"https:");
   assert.ok(Number.isSafeInteger(u.estimatedInputTokens) && u.estimatedInputTokens>0);
   assert.ok(Number.isSafeInteger(u.estimatedVisibleTokens) && u.estimatedVisibleTokens>=0);
   assert.equal(u.rates.length,model==="deepseek-flash" ? 2 : 1);
   for (const r of u.rates) {
     assert.ok(Number.isFinite(r.inputPerMillion) && r.inputPerMillion>0);
+    assert.ok(Number.isFinite(r.cachedPerMillion) && r.cachedPerMillion>=0 && r.cachedPerMillion<=r.inputPerMillion);
     assert.ok(Number.isFinite(r.outputPerMillion) && r.outputPerMillion>0);
     const cost = (u.estimatedInputTokens*r.inputPerMillion + u.estimatedVisibleTokens*r.outputPerMillion)/1e6;
     assert.ok(Math.abs(r.estimatedTextCost-cost)<1e-8, model+" text cost mismatch");

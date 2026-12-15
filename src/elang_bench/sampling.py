@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 import http.client
 import json
 import os
@@ -37,6 +38,60 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def usage_counts(raw):
+    """Keep numeric counters only. Reasoning and cached tokens are subsets of totals."""
+    gemini = raw.get("usageMetadata")
+    if not isinstance(gemini, dict):
+        gemini = {}
+    result = {
+        key: value
+        for key, value in gemini.items()
+        if key
+        in (
+            "promptTokenCount",
+            "cachedContentTokenCount",
+            "candidatesTokenCount",
+            "thoughtsTokenCount",
+            "totalTokenCount",
+            "toolUsePromptTokenCount",
+        )
+        and type(value) is int
+        and value >= 0
+    }
+    usage = raw.get("usage") or {}
+    if not isinstance(usage, dict):
+        return result
+
+    def take(name, *values):
+        for value in values:
+            if type(value) is int and value >= 0:
+                result[name] = value
+                break
+
+    def detail(group, key):
+        data = usage.get(group)
+        return data.get(key) if isinstance(data, dict) else None
+
+    take("input_tokens", usage.get("input_tokens"), usage.get("prompt_tokens"))
+    take("output_tokens", usage.get("output_tokens"), usage.get("completion_tokens"))
+    take("total_tokens", usage.get("total_tokens"))
+    take(
+        "cached_tokens",
+        usage.get("prompt_cache_hit_tokens"),
+        detail("input_tokens_details", "cached_tokens"),
+        detail("prompt_tokens_details", "cached_tokens"),
+        usage.get("cached_tokens"),
+    )
+    take("cache_miss_tokens", usage.get("prompt_cache_miss_tokens"))
+    take(
+        "reasoning_tokens",
+        detail("output_tokens_details", "reasoning_tokens"),
+        detail("completion_tokens_details", "reasoning_tokens"),
+        usage.get("reasoning_tokens"),
+    )
+    return result
+
+
 def streamed(client, system, prompt):
     """Read long reasoning responses incrementally, never logging transport payloads."""
     gemini = isinstance(client, GeminiGenerateContentClient)
@@ -49,7 +104,10 @@ def streamed(client, system, prompt):
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {
                 "maxOutputTokens": 16384,
-                "thinkingConfig": {"thinkingLevel": client.reasoning_effort.upper(), "includeThoughts": True},
+                "thinkingConfig": {
+                    "thinkingLevel": client.reasoning_effort.upper(),
+                    "includeThoughts": True,
+                },
             },
         }
     else:
@@ -57,7 +115,10 @@ def streamed(client, system, prompt):
         headers["Authorization"] = "Bearer " + client.api_key
         body = {
             "model": client.model,
-            "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": prompt},
+            ],
             "reasoning_effort": client.reasoning_effort,
             "stream": True,
         }
@@ -85,6 +146,9 @@ def streamed(client, system, prompt):
                         break
                     obj = json.loads(data)
                     observed = obj.get("modelVersion") or obj.get("model") or observed
+                    counters = obj.get("usageMetadata" if gemini else "usage")
+                    if isinstance(counters, dict):
+                        usage.update(counters)
                     if gemini:
                         parts.append(client._extract_gemini_content(obj))
                         finish = next(
@@ -95,7 +159,6 @@ def streamed(client, system, prompt):
                             ),
                             finish,
                         )
-                        usage.update(obj.get("usageMetadata") or {})
                         done |= bool(finish)
                     else:
                         for choice in obj.get("choices", []):
@@ -108,7 +171,11 @@ def streamed(client, system, prompt):
                 True,
                 status,
                 "".join(parts),
-                {"model": observed, "finishReason": finish, "usageMetadata": usage},
+                {
+                    "model": observed,
+                    "finishReason": finish,
+                    ("usageMetadata" if gemini else "usage"): usage,
+                },
                 round((time.monotonic() - start) * 1000),
                 i + 1,
             )
@@ -121,7 +188,15 @@ def streamed(client, system, prompt):
             status = None
         if i < client.retry_count:
             time.sleep(2**i)
-    return ApiResponse(False, status, "", None, round((time.monotonic() - start) * 1000), i + 1, "transport")
+    return ApiResponse(
+        False,
+        status,
+        "",
+        None,
+        round((time.monotonic() - start) * 1000),
+        i + 1,
+        "transport",
+    )
 
 
 def resolve_route(root: Path, cfg):
@@ -146,7 +221,11 @@ def resolve_route(root: Path, cfg):
         or not route.get("provider")
     ):
         raise ValueError("Invalid local route configuration")
-    return cfg | {"base_url": endpoint, "key_file": key_file, "provider": route["provider"]}
+    return cfg | {
+        "base_url": endpoint,
+        "key_file": key_file,
+        "provider": route["provider"],
+    }
 
 
 def client_for(root: Path, cfg):
@@ -251,6 +330,24 @@ def _sample(client, cfg, task, index, output):
     prev = cached_response(output, cfg, task, index)
     if prev and prev["ok"]:
         return prev
+    history = list(prev.get("prior_failures", [])) if prev else []
+    if prev:
+        history.append(
+            {
+                k: prev[k]
+                for k in (
+                    "started_at",
+                    "status",
+                    "attempts",
+                    "elapsed_ms",
+                    "usage",
+                    "error",
+                )
+                if k in prev
+            }
+        )
+    started_at = datetime.datetime.now(datetime.UTC).isoformat()
+    start = time.monotonic()
     try:
         if (
             cfg.get("stream_sampling", cfg["protocol"] == "gemini_generate_content")
@@ -259,33 +356,56 @@ def _sample(client, cfg, task, index, output):
             response = streamed(client, SYSTEM, prompt)
         else:
             response = client.complete(SYSTEM, prompt)
-    except (OSError, ValueError, http.client.HTTPException, EOFError, TypeError, KeyError) as exc:
-        failed = {"ok": False, "status": None, "error": type(exc).__name__, "identity": identity}
+    except (
+        OSError,
+        ValueError,
+        http.client.HTTPException,
+        EOFError,
+        TypeError,
+        KeyError,
+    ) as exc:
+        failed = {
+            "ok": False,
+            "status": None,
+            "error": type(exc).__name__,
+            "identity": identity,
+            "started_at": started_at,
+            "elapsed_ms": round((time.monotonic() - start) * 1000),
+        }
+        if history:
+            failed["prior_failures"] = history
         write_json(output, failed)
         return failed
     info = {
         "ok": response.ok,
+        "started_at": started_at,
         "status": response.status,
         "identity": identity,
         "elapsed_ms": response.elapsed_ms,
         "attempts": response.attempt_count,
     }
+    if history:
+        info["prior_failures"] = history
+    raw = response.raw if isinstance(response.raw, dict) else {}
+    info["usage"] = usage_counts(raw)
     if response.ok:
-        raw = response.raw if isinstance(response.raw, dict) else {}
         observed = raw.get("modelVersion") or raw.get("model") or ""
         if client.api_key in response.content or client.api_key in str(observed):
             raise ValueError("response failed redaction check")
         finish = raw.get("finishReason") or next(
-            (c.get("finishReason") for c in raw.get("candidates", []) if c.get("finishReason")), None
+            (c.get("finishReason") for c in raw.get("candidates", []) if c.get("finishReason")),
+            None,
         )
-        if finish in ("MAX_TOKENS", "STOP", "SAFETY", "RECITATION", "length", "stop", "OTHER"):
+        if finish in (
+            "MAX_TOKENS",
+            "STOP",
+            "SAFETY",
+            "RECITATION",
+            "length",
+            "stop",
+            "OTHER",
+        ):
             info["finish_reason"] = finish
-        usage = raw.get("usageMetadata") or {}
-        info["usage"] = {
-            k: v
-            for k, v in usage.items()
-            if k in ("candidatesTokenCount", "thoughtsTokenCount", "totalTokenCount") and type(v) is int
-        }
         info.update(
             content=response.content,
             observed=observed
@@ -293,7 +413,13 @@ def _sample(client, cfg, task, index, output):
             else None,
         )
     else:
-        info["error"] = f"HTTP {response.status}" if response.status else "network"
+        info["error"] = (
+            f"HTTP {response.status}"
+            if response.status and response.status >= 400
+            else "incomplete"
+            if response.status
+            else "network"
+        )
         if isinstance(response.raw, dict) and isinstance(response.raw.get("error"), dict):
             code = response.raw["error"].get("code")
             if code and re.fullmatch("[A-Za-z_0-9-]{1,32}", str(code)) and str(code) != client.api_key:

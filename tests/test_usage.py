@@ -1,8 +1,23 @@
 """Synthetic usage tests. No API calls, vocabularies or archived samples required."""
 
+import io
+import json
+import tempfile
 import unittest
+from datetime import datetime, timedelta
+from pathlib import Path
+from unittest.mock import Mock
 
-from scripts.export_usage import carbon_estimate, publish_prices, summary
+from elang_bench.api import ApiResponse
+from elang_bench.sampling import sample as request_sample
+from elang_bench.sampling import streamed, usage_counts
+from scripts.export_usage import (
+    carbon_estimate,
+    meter_totals,
+    metered_tokens,
+    publish_prices,
+    summary,
+)
 
 
 def sample(ms, usage=None, *, retried=False, blank=False):
@@ -53,6 +68,169 @@ class CostTest(unittest.TestCase):
             self.assertAlmostEqual(flash[0]["inputPerMillion"], 0.8 / 6.7066)
             self.assertEqual(gpt[0]["inputPerMillion"], 8)
             self.assertEqual(gpt[0]["outputPerMillion"], 40)
+
+    def test_meter_scales_only_the_sampled_round(self):
+        raw = {
+            "usage": {
+                "input_tokens": 1000,
+                "output_tokens": 600,
+                "total_tokens": 1600,
+                "input_tokens_details": {"cached_tokens": 400},
+                "output_tokens_details": {"reasoning_tokens": 500},
+                "private": "do not save",
+            }
+        }
+        usage = usage_counts(raw)
+        self.assertNotIn("private", usage)
+        meter = meter_totals([{"usage": usage, "elapsed_ms": 120}] * 54)
+        self.assertEqual(meter["reasoningTokens"], 54 * 500)
+        data = {
+            "meter": meter,
+            "estimatedInputTokens": 20,
+            "estimatedVisibleTokens": 10,
+            "samples": 162,
+        }
+        publish_prices(
+            {"meta": {}, "models": [{"model": "gpt-6.3-astra", "usage": data}]}
+        )
+        self.assertAlmostEqual(
+            data["estimatedCost"], 162 * (600 * 8 + 400 * 0.4 + 600 * 40) / 1e6
+        )
+
+    def test_scored_usage_needs_no_extrapolation(self):
+        meter = meter_totals(
+            [{"usage": {"input_tokens": 100, "output_tokens": 200}, "elapsed_ms": 40}]
+            * 162
+        )
+        self.assertIsNone(meter["cachedTokens"])
+        self.assertIsNone(meter["reasoningTokens"])
+        usage = {
+            "meter": meter,
+            "samples": 162,
+            "estimatedInputTokens": 0,
+            "estimatedVisibleTokens": 0,
+        }
+        publish_prices(
+            {"meta": {}, "models": [{"model": "deepseek-flash", "usage": usage}]}
+        )
+        self.assertEqual(summary([sample(40) | {"metered": True}])["usageSamples"], 1)
+        self.assertEqual(meter["source"], "scored")
+        self.assertEqual(meter["ratePeriod"], "peak")
+        self.assertEqual(meter["costUsd"], usage["estimatedCost"])
+        self.assertAlmostEqual(
+            usage["estimatedCost"], 162 * (100 * 2 + 200 * 8) / 6.7066e6
+        )
+
+    def test_usage_semantics(self):
+        counts = usage_counts(
+            {
+                "usage": {
+                    "prompt_tokens": 123,
+                    "completion_tokens": 55,
+                    "completion_tokens_details": {"reasoning_tokens": 43},
+                    "prompt_cache_hit_tokens": 12,
+                    "prompt_cache_miss_tokens": 111,
+                }
+            }
+        )
+        self.assertEqual(
+            metered_tokens(counts),
+            {
+                "inputTokens": 123,
+                "outputTokens": 55,
+                "cachedTokens": 12,
+                "reasoningTokens": 43,
+            },
+        )
+        with self.assertRaises(ValueError):
+            metered_tokens(counts | {"total_tokens": 179})
+        with self.assertRaises(ValueError):
+            metered_tokens(counts | {"cached_tokens": 124})
+        with self.assertRaises(ValueError):
+            metered_tokens(counts | {"cache_miss_tokens": 112})
+        self.assertEqual(usage_counts({"usageMetadata": "invalid", "usage": []}), {})
+        meta = usage_counts(
+            {
+                "usageMetadata": {
+                    "promptTokenCount": 120,
+                    "cachedContentTokenCount": 60,
+                    "totalTokenCount": 500,
+                    "thoughtsTokenCount": 380,
+                    "thoughts": "private",
+                }
+            }
+        )
+        self.assertNotIn("thoughts", meta)
+        self.assertEqual(metered_tokens(meta)["outputTokens"], 380)
+        self.assertIsNone(metered_tokens({}))
+        self.assertIsNone(meter_totals([{"usage": counts}, {"usage": {}}]))
+        self.assertEqual(
+            usage_counts({"usage": {"input_tokens": False, "cached_tokens": -1}}), {}
+        )
+
+    def test_metering_preserves_failed_request_and_reuses_success(self):
+        client = Mock(api_key="dummy-secret")
+        client.complete.side_effect = [
+            ApiResponse(False, 503, "", {"usage": {"input_tokens": 10}}, 480, 2),
+            ApiResponse(True, 200, "ok", {"usage": {"output_tokens": 20}}, 80, 1),
+        ]
+        task = Mock()
+        task.prompt.return_value = "test"
+        cfg = {
+            "model": "test",
+            "protocol": "openai_chat",
+            "reasoning_effort": "high",
+            "base_url": "https://example.invalid",
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "response.json"
+            self.assertFalse(request_sample(client, cfg, task, 1, path)["ok"])
+            saved = request_sample(client, cfg, task, 1, path)
+            self.assertEqual(request_sample(client, cfg, task, 1, path), saved)
+            self.assertEqual(client.complete.call_count, 2)
+            self.assertEqual(
+                datetime.fromisoformat(saved["started_at"]).utcoffset(), timedelta(0)
+            )
+            self.assertEqual(saved["elapsed_ms"], 80)
+            self.assertEqual(saved["usage"], {"output_tokens": 20})
+            (prior,) = saved["prior_failures"]
+            self.assertEqual(prior["status"], 503)
+            self.assertEqual(prior["attempts"], 2)
+            self.assertEqual(prior["elapsed_ms"], 480)
+            self.assertEqual(prior["usage"], {"input_tokens": 10})
+
+    def test_stream_usage_after_finish(self):
+        events = [
+            {"choices": [{"delta": {"content": "done"}, "finish_reason": "stop"}]},
+            {
+                "choices": [],
+                "usage": {
+                    "prompt_tokens": 26,
+                    "completion_tokens": 37,
+                    "prompt_tokens_details": {"cached_tokens": 0},
+                },
+            },
+        ]
+        stream = io.BytesIO(
+            b"".join(b"data: " + json.dumps(e).encode() + b"\n" for e in events)
+            + b"data: [DONE]\n"
+        )
+        stream.status = 200
+        client = Mock(
+            model="test",
+            endpoint="https://example.invalid",
+            api_key="example",
+            reasoning_effort="high",
+            retry_count=0,
+            total_timeout_seconds=60,
+        )
+        client._open.return_value = stream
+        result = streamed(client, "sys", "task")
+        self.assertEqual(result.content, "done")
+        self.assertEqual(
+            usage_counts(result.raw),
+            {"input_tokens": 26, "output_tokens": 37, "cached_tokens": 0},
+        )
 
     def test_missing_usage_is_unknown(self):
         rows = [sample(1000), sample(2000)]
