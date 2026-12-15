@@ -1,7 +1,14 @@
 import { createIcons, Search, X, ArrowUpRight, ChevronRight, ChevronDown, ChevronUp, ArrowDownUp,
   CheckCheck, Terminal, Trophy, Grid2X2, Info, ExternalLink } from "lucide";
+import openaiLogo from "@lobehub/icons-static-svg/icons/openai.svg?no-inline";
+import geminiLogo from "@lobehub/icons-static-svg/icons/gemini-color.svg?no-inline";
+import deepseekLogo from "@lobehub/icons-static-svg/icons/deepseek-color.svg?no-inline";
+import zhipuLogo from "@lobehub/icons-static-svg/icons/zhipu-color.svg?no-inline";
 import "./styles.css";
 
+const logos = new Map([
+  ["gpt",openaiLogo], ["gemini",geminiLogo], ["deepseek",deepseekLogo], ["glm",zhipuLogo],
+]);
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
 const icon = (name) => `<i data-lucide="${name}" aria-hidden="true"></i>`;
@@ -23,11 +30,10 @@ function baselineDelta(m){
   return `<small class="delta ${delta>0?"above":delta<0?"below":""}" title="相对 deepseek-flash 的综合分差">${label}</small>`;
 }
 function identity(m) {
-  const name = m.model.toLowerCase();
-  const [mark,color] = name.startsWith("gpt") ? ["G","jade"] : name.startsWith("gemini") ? ["✦","blue"] :
-    name.startsWith("deepseek") ? ["D","azure"] : name.startsWith("glm") ? ["Z","indigo"] :
-    name.includes("claude") ? ["C","coral"] : [name[0].toUpperCase(),"gray"];
-  return `<span class="mark ${color}">${esc(mark)}</span><span class="id"><b>${esc(m.model)}</b><small>${esc(m.provider || "API")}<em>·</em>${esc(m.effort)}</small></span>`;
+  const family = m.model.toLowerCase().split("-",1)[0];
+  const logo = logos.get(family);
+  const mark = logo ? `<img src="${logo}" alt="">` : esc(m.model[0].toUpperCase());
+  return `<span class="mark" aria-hidden="true">${mark}</span><span class="id"><b>${esc(m.model)}</b><small>${esc(m.provider || "API")}<em>·</em>${esc(m.effort)}</small></span>`;
 }
 function paintMetrics(){
   const {models} = state.data;

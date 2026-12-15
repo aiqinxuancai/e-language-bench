@@ -7,6 +7,7 @@ const out = resolve("web/test-artifacts");
 await mkdir(out, { recursive: true });
 const base = process.env.WEB_BASE_URL || "http://127.0.0.1:4198";
 const data = JSON.parse(await readFile("web/public/v3.json", "utf8"));
+const logoNames = { OpenAI:"openai", Google:"gemini-color", DeepSeek:"deepseek-color", "智谱":"zhipu-color" };
 const localChrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const browser = await chromium.launch(existsSync(localChrome) ? { executablePath: localChrome } : {});
 const errors = [];
@@ -44,6 +45,14 @@ try {
     for(const m of data.models) {
       const row=rows.nth(m.rank-1);
       const u=m.usage;
+      const logo=row.locator(".mark img");
+      await expect(logo).toBeVisible();
+      const src=await logo.evaluate(async img=>{
+        await img.decode();
+        const url=new URL(img.src);
+        return url.origin===location.origin ? url.pathname.split("/").pop() : "";
+      });
+      expect(src).toMatch(new RegExp(`^${logoNames[m.provider]}(?:-[\\w-]+)?\\.svg$`));
       await expect(row.locator(".field-5")).toBeVisible();
       await expect(row.locator(".field-5")).toHaveText((u.medianMs/1000).toFixed(2)+" 秒");
       await expect(row.locator(".field-6")).toBeVisible();
