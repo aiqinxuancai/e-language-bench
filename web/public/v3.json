@@ -48,7 +48,7 @@
   "models": [
     {
       "model": "gpt-6.3-astra",
-      "provider": "aihub.dog",
+      "provider": "OpenAI",
       "effort": "xhigh",
       "total": 99.87037,
       "compileRate": 1,
@@ -198,7 +198,7 @@
     },
     {
       "model": "gpt-6.2-sol",
-      "provider": "aihub.dog",
+      "provider": "OpenAI",
       "effort": "xhigh",
       "total": 97.62636,
       "compileRate": 0.98,
@@ -506,7 +506,7 @@
     },
     {
       "model": "gpt-6.1-terra",
-      "provider": "aihub.dog",
+      "provider": "OpenAI",
       "effort": "xhigh",
       "total": 83.85146,
       "compileRate": 0.84,

@@ -8,6 +8,7 @@ import os
 import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from contextlib import contextmanager
 from pathlib import Path
@@ -27,7 +28,6 @@ SYSTEM = """你正在参加易语言编程能力评测，独立解题。严格�
 BINDINGS = {
     "ds-key.txt": "https://api.deepseek.com",
     "glm-key.txt": "https://open.bigmodel.cn/api/paas/v4",
-    "aihub-key.txt": "https://aihub.dog/v1",
     "gemini-key.txt": "https://generativelanguage.googleapis.com",
 }
 
@@ -124,11 +124,39 @@ def streamed(client, system, prompt):
     return ApiResponse(False, status, "", None, round((time.monotonic() - start) * 1000), i + 1, "transport")
 
 
+def resolve_route(root: Path, cfg):
+    """Keep private endpoint bindings separate from public model labels."""
+    if not cfg.get("route"):
+        return cfg
+    path = root / "config/local/routes.json"
+    if not path.is_file():
+        raise ValueError("Missing endpoint configuration in config/local/routes.json")
+    route = load_json(path).get(cfg["route"], {})
+    endpoint = route.get("base_url", "")
+    key_file = route.get("key_file", "")
+    url = urllib.parse.urlsplit(endpoint)
+    if (
+        url.scheme != "https"
+        or not url.hostname
+        or url.username is not None
+        or url.query
+        or url.fragment
+        or not re.fullmatch(r"[A-Za-z0-9_-]+-key\.txt", key_file)
+        or key_file.lower() in BINDINGS
+        or not route.get("provider")
+    ):
+        raise ValueError("Invalid local route configuration")
+    return cfg | {"base_url": endpoint, "key_file": key_file, "provider": route["provider"]}
+
+
 def client_for(root: Path, cfg):
     path = cfg.get("key_file")
-    if path:
-        if BINDINGS.get(path) != cfg["base_url"]:
+    if cfg.get("route"):
+        if not path or resolve_route(root, cfg) != cfg:
             raise ValueError("credential/endpoint mismatch")
+    elif path and BINDINGS.get(path) != cfg["base_url"]:
+        raise ValueError("credential/endpoint mismatch")
+    if path:
         token = (root / ".temp" / path).read_text(encoding="utf-8-sig").strip()
     else:
         token = os.environ.get("ELANG_BENCH_API_KEY", "")

@@ -30,6 +30,9 @@ export async function verifyV3(root) {
   const dataset = resolve(root,"benchmarks/v3");
   const suite = await json(resolve(dataset,"suite.json"));
   assert.equal(meta.benchmarkVersion, "v3-deep");
+  const published = new Set(models.map(m=>m.reportUrl.split("/")[1]));
+  assert.deepEqual(new Set(await readdir(resolve(base,"reports"))),published,"Only listed reports can be deployed");
+  assert.ok(!(await readdir(base)).includes("data.json"),"Unexpected legacy dataset");
   assert.equal(meta.release,suite.release);
   assert.equal(meta.datasetSha256,await fingerprint(dataset),"V3 suite hash mismatch");
   assert.equal(probes.probes_sha256,await fingerprint(resolve(dataset,"conformance")));
@@ -57,7 +60,8 @@ export async function verifyV3(root) {
     assert.equal(manifest.dataset_sha256,meta.datasetSha256);
     assert.equal(manifest.e_packager_version,meta.ePackagerVersion);
     assert.equal(manifest.model,model.model);
-    assert.equal(manifest.provider,model.provider);
+    assert.equal(manifest.model_brand,model.provider);
+    if(model.model.startsWith("gpt-"))assert.equal(model.provider,"OpenAI");
     assert.equal(manifest.reasoning_effort,model.effort);
     assert.equal(manifest.runtime_available,true);
     assert.equal(manifest.authority,"ide");
@@ -71,7 +75,7 @@ export async function verifyV3(root) {
     assert.match(manifest.conformance_hash,hash);
     conformanceHash ??= manifest.conformance_hash;
     assert.equal(manifest.conformance_hash,conformanceHash);
-    for(const field of ["base_url","linker","api_key","key_file"]) assert.ok(!(field in manifest));
+    for(const field of ["base_url","linker","api_key","key_file","provider","route"]) assert.ok(!(field in manifest));
     assert.equal(card.run_status,"complete");
     assert.equal(card.expected_records,meta.samplesPerModel);
     assert.equal(card.completed_records,card.expected_records);

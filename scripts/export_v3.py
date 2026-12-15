@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from elang_bench.conformance import checked_features
 from elang_bench.runner import load_json, write_json
-from elang_bench.sampling import cached_response
+from elang_bench.sampling import cached_response, resolve_route
 from elang_bench.toolchain import Pipeline, digest
 from elang_bench.v3 import prepare, report
 
@@ -75,7 +75,9 @@ def main():
     cards = {}
     models = []
     incomplete = []
-    for m in load_json(ROOT / "config/models.v3.json"):
+    for entry in load_json(ROOT / "config/models.v3.json"):
+        brand = entry.get("model_brand") or entry["provider"]
+        m = resolve_route(ROOT, entry)
         run_id = args.prefix + m["model"]
         folder, items = prepare(pipe, cfg | m, run_id, 3)
         index = {t.id: t for t in items}
@@ -110,7 +112,7 @@ def main():
         models.append(
             {
                 "model": m["model"],
-                "provider": m["provider"],
+                "provider": brand,
                 "effort": m["reasoning_effort"],
                 "total": card["total_score"],
                 "compileRate": card["compile_rate"],
@@ -135,7 +137,13 @@ def main():
         target = base / "reports" / run_id
         write_json(target / "scorecard.json", card)
         write_json(
-            target / "manifest.json", {k: v for k, v in manifest.items() if k not in ("linker", "base_url")}
+            target / "manifest.json",
+            {
+                k: v
+                for k, v in manifest.items()
+                if k not in ("linker", "base_url", "provider", "key_file", "route")
+            }
+            | {"model_brand": brand},
         )
         (target / "report.md").write_text((folder / "report.md").read_text(encoding="utf8"), encoding="utf8")
     models.sort(key=lambda x: (-x["total"], x["model"]))

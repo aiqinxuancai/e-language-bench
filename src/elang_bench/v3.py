@@ -10,7 +10,7 @@ from .conformance import checked_features
 from .evaluation import evaluate
 from .harness import tasks
 from .runner import load_json, write_json
-from .sampling import SYSTEM, cached_response, client_for, sample
+from .sampling import SYSTEM, cached_response, client_for, resolve_route, sample
 from .scoring_v3 import grade, summarize
 from .toolchain import digest, tree_hash
 from .workspace import sha256_file
@@ -129,6 +129,7 @@ def run_many(pipe, configs, *, count=3, prefix="cal-", run_id=None, workers=1, o
         raise ValueError("nonempty distinct model list and positive worker count required")
     if len(configs) > 1 and run_id:
         raise ValueError("use a prefix for batch runs")
+    configs = [resolve_route(pipe.root, cfg) for cfg in configs]
     check(pipe)
     runs = []
     for cfg in configs:

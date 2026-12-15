@@ -15,7 +15,7 @@ svg{vertical-align:middle;flex:none}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .frame{width:min(1180px,91%);margin:auto}
 header{border-bottom:1px solid var(--line);background:white}
-.bar,.brand,nav,.repo,.versions,.metrics,.intro,.metric-top,.panel-head,.search,.total,.model-button,.panel-foot,.dialog-head,.links,.chips,footer,#status,.legend{display:flex;align-items:center}
+.bar,.brand,nav,.repo,.metrics,.metric-top,.panel-head,.search,.total,.model-button,.panel-foot,.dialog-head,.links,.chips,footer,#status,.legend{display:flex;align-items:center}
 .bar{height:74px;gap:56px}
 .brand{font-size:20px;font-weight:750;letter-spacing:-.8px;white-space:nowrap}
 .brand img{margin-right:11px}
@@ -25,15 +25,12 @@ nav a{display:flex;height:100%;align-items:center;font-weight:600;color:var(--mu
 nav a:hover,nav a[aria-current="page"],.repo:hover{color:var(--blue)}
 nav a[aria-current="page"]::after{content:"";position:absolute;inset:auto 0 0;height:3px;border-radius:2px;background:currentColor}
 .repo{margin-left:auto;gap:8px;font-weight:600;color:#425574}
-.intro{justify-content:space-between;gap:20px;padding-top:48px}
+.intro{padding-top:48px}
 .eyebrow{color:var(--blue);font-size:12px;letter-spacing:1.4px;font-weight:700}
 .eyebrow::before{content:"";display:inline-block;width:7px;height:7px;vertical-align:2px;margin-right:9px;background:var(--blue);border-radius:50%;box-shadow:0 0 0 4px #e3ebff}
 h1{font-size:clamp(30px,3.6vw,42px);font-weight:740;line-height:1.25;letter-spacing:-1.4px;margin:12px 0}
 p{color:var(--muted);line-height:1.8}
 .intro p{font-size:15px}
-.versions{background:#e9eef7;border:1px solid #e2e8f2;border-radius:12px;padding:4px;flex:none}
-.versions button{padding:10px 17px;color:#5b6a82;font-weight:600;border-radius:9px}
-.versions button[aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 2px 5px #18356414}
 #status{gap:14px;margin:18px 0 27px;color:#55657e;font-size:13px;flex-wrap:wrap}
 #status span+span::before{content:"";display:inline-block;height:11px;width:1px;background:#cbd4e2;margin-right:14px;vertical-align:-1px}
 .metrics{gap:18px;margin-bottom:24px}
@@ -135,14 +132,13 @@ dialog::backdrop{background:#0f1c375e;backdrop-filter:blur(4px)}
   .metric strong{font-size:29px}.metric{padding:17px}.metrics{gap:10px}
   .bar{gap:24px}nav{gap:20px}.brand{font-size:17px}.repo span{display:none}
   .intro{padding-top:32px}.intro p{font-size:13px}
-  .versions button{padding:8px 11px;font-size:13px}
   #ranking tr>*:first-child{padding-left:15px;width:50px}
 }
 @media(max-width:700px){
   .frame{width:92%}.bar{height:auto;gap:0;flex-wrap:wrap;padding-top:16px}
   .brand img{height:30px;width:30px}
   nav{width:100%;order:3;height:52px;justify-content:space-around;margin-top:6px}
-  .intro{align-items:start;flex-direction:column;gap:14px;padding-top:24px}
+  .intro{padding-top:24px}
   .eyebrow{font-size:11px}.intro h1{margin:9px 0}.intro p{line-height:1.65}
   #status{gap:8px;margin:11px 0 18px;font-size:11px}#status span+span::before{margin-right:8px;height:9px}
   .metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}

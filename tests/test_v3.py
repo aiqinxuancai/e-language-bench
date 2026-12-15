@@ -19,8 +19,14 @@ from elang_bench.conformance import checked_features, probes
 from elang_bench.contract import ContractError, parse_response
 from elang_bench.evaluation import evaluate, execute
 from elang_bench.harness import sources, tasks
-from elang_bench.runner import load_json
-from elang_bench.sampling import cached_response, client_for, sample, streamed
+from elang_bench.runner import load_json, write_json
+from elang_bench.sampling import (
+    cached_response,
+    client_for,
+    resolve_route,
+    sample,
+    streamed,
+)
 from elang_bench.sandbox import normalize, run_case
 from elang_bench.scoring_v3 import grade, summarize
 from elang_bench.structure import constraints, parse, unsafe
@@ -275,6 +281,26 @@ class SamplingTests(unittest.TestCase):
             for row in models:
                 with self.assertRaisesRegex(ValueError, "mismatch"):
                     client_for(ROOT, row | {"base_url": "https://example.invalid"})
+
+    def test_private_route_bound_to_its_own_key_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            config = {"model_brand": "OpenAI", "route": "gpt"}
+            binding = {
+                "provider": "private",
+                "key_file": "test-key.txt",
+                "base_url": "https://example.invalid/v1",
+            }
+            path = root / "config/local/routes.json"
+            write_json(path, {"gpt": binding})
+            resolved = resolve_route(root, config)
+            self.assertEqual(resolved, config | binding)
+            with self.assertRaisesRegex(ValueError, "mismatch"):
+                client_for(root, resolved | {"base_url": "https://different.invalid"})
+            for key in ["ds-key.txt", "../test-key.txt", "GEMINI-key.txt"]:
+                write_json(path, {"gpt": binding | {"key_file": key}})
+                with self.assertRaises(ValueError):
+                    resolve_route(root, config)
 
     def test_resume_and_identity(self):
         client = Mock(api_key="dummy-secret")

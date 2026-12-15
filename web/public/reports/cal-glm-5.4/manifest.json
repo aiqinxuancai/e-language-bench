@@ -93,8 +93,8 @@
   "ide_workers": 2,
   "conformance_hash": "7c2f80a619326edec1f12dd73adaad598c402ffdfbbae5c278068f8a4c446853",
   "model": "glm-5.4",
-  "provider": "智谱",
   "protocol": "openai_chat",
   "reasoning_effort": "high",
-  "created_at": "2026-12-15T04:04:57.735530+00:00"
+  "created_at": "2026-12-15T04:04:57.735530+00:00",
+  "model_brand": "智谱"
 }

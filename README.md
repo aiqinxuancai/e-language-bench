@@ -2,15 +2,12 @@
 
 [在线排行榜](https://e-language-bench.apptest.dev/) · [评测方法](https://e-language-bench.apptest.dev/#scoring) · [V3 校准报告](docs/v3-calibration.md) · [设计文档](docs/v3-deep-benchmark-plan.md)
 
-V3 评测模型写出的易语言程序能否在真实 IDE 中编译、运行并给出正确答案。每题先用参考解、等价解和错误变体校验测试本身。榜单保留不同版本，跨版本的分数不直接比较。
+V3 评测模型写出的易语言程序能否在真实 IDE 中编译、运行并给出正确答案。每题先用参考解、等价解和错误变体校验测试本身。网站仅展示当前候选题库的校准结果。
 
-| 版本 | 题库与采样 | 计分依据 |
-| --- | --- | --- |
-| **V3.0 RC · 校准** | 54 题，8 个维度，每题 3 次 | 易语言 5.95 IDE 的程序行为、结构约束和工程规范 |
-| V2 · 归档 | 20 题，每题 1 次 | e-packager 1.2.7 编译、格式和静态断言 |
+**V3.0 RC** 包含 54 道题，覆盖 8 个维度，每题采样 3 次。评测以易语言 5.95 IDE 的实际编译和运行行为为准。
 
 > [!IMPORTANT]
-> V3 处于校准期。强模型已能通过绝大部分题目，当前数据用于定位难度和区分度问题。新题库将使用独立版本和数据哈希。
+> 强模型已能通过绝大部分题目，当前数据用于定位难度和区分度问题。新题库将使用独立版本和数据哈希。
 
 ## 运行 V3
 
@@ -46,7 +43,19 @@ py -3.11 -m elang_bench task-verify
 
 ### 2. 采样与复评
 
-单模型使用本地配置和环境变量 `ELANG_BENCH_API_KEY`。批量校准使用 [模型配置](config/models.v3.json) 与 `.temp/` 下的单行凭据文件。按供应商分别使用 `ds-key.txt`、`glm-key.txt`、`aihub-key.txt`、`gemini-key.txt`。凭据文件绑定到对应接口，程序拒绝跨站转发。
+单模型使用本地配置和环境变量 `ELANG_BENCH_API_KEY`。批量校准使用 [模型配置](config/models.v3.json) 与 `.temp/` 下的单行凭据文件。DeepSeek、智谱、Gemini 分别使用 `ds-key.txt`、`glm-key.txt`、`gemini-key.txt`。
+
+OpenAI GPT 系列在榜单上按模型品牌展示。请求地址、接口标识和凭据文件名由本机配置 `config/local/routes.json` 提供，该文件不纳入版本控制。首次运行完整批次前，按实际接口替换以下示例值，同一批次续跑时保留原配置。
+
+```json
+{
+  "gpt": {
+    "base_url": "https://api.example.com/v1",
+    "provider": "local-route",
+    "key_file": "gpt-key.txt"
+  }
+}
+```
 
 ```powershell
 # 单模型快速模式，54 个样本
@@ -103,10 +112,6 @@ npm run web:smoke
 ```
 
 构建会重新计算 V3 题库哈希，核对每个榜单条目的样本数、工具链身份和分数。推送到 `main` 后，[部署工作流](.github/workflows/deploy-worker.yml) 通过 Cloudflare Wrangler 发布 Worker。
-
-## 复现 V2
-
-V2 保留 [原配置](config/bench.example.json)、[冻结题库](benchmarks/v2) 和旧评分器。使用 [e-packager v1.2.7](https://github.com/aiqinxuancai/e-packager/releases/tag/v1.2.7)，将配置另存为 `config/local/v2.json` 并填写本机路径，再执行 `py -3.11 scripts/bench.py config/local/v2.json --check` 和 `py -3.11 scripts/bench.py config/local/v2.json`。V2 不执行生成的 EXE。旧版集成测试使用环境变量 `ELANG_BENCH_INTEGRATION=1`，要求默认配置指向 V2。
 
 ## 许可
 

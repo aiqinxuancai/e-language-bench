@@ -11,8 +11,7 @@
     }
   ],
   "assets": {
-    "directory": "./web/dist",
-    "not_found_handling": "single-page-application"
+    "directory": "./web/dist"
   },
   "observability": {
     "enabled": true

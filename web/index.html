@@ -25,15 +25,9 @@
     </header>
     <main class="frame">
       <section class="intro">
-        <div>
-          <div class="eyebrow" id="version-label"></div>
-          <h1>易语言模型基准</h1>
-          <p id="subtitle"></p>
-        </div>
-        <div class="versions" role="group" aria-label="评测版本">
-          <button data-version="v3">V3 行为评测</button>
-          <button data-version="v2">V2 归档</button>
-        </div>
+        <div class="eyebrow" id="version-label">V3.0 RC  /  校准评测</div>
+        <h1>易语言模型基准</h1>
+        <p>用真实 IDE 编译和运行模型生成的程序，比较代码在隐藏用例中的表现。</p>
       </section>
       <div id="status" role="status">正在读取评测记录…</div>
       <section data-view="leaderboard" hidden>
@@ -41,7 +35,7 @@
         <div class="panel">
           <div class="panel-head">
             <h2>综合排名 <span id="count"></span></h2>
-            <label class="search"><i data-lucide="search"></i><input aria-label="搜索模型" placeholder="搜索模型或提供方" id="model-search" type="search"></label>
+            <label class="search"><i data-lucide="search"></i><input aria-label="搜索模型" placeholder="搜索模型或品牌" id="model-search" type="search"></label>
           </div>
           <div class="scroll"><table id="ranking"><thead></thead><tbody id="leaderboard-body"></tbody></table></div>
           <p id="empty-state" hidden></p>
