@@ -30,6 +30,7 @@ BINDINGS = {
     "ds-key.txt": "https://api.deepseek.com",
     "glm-key.txt": "https://open.bigmodel.cn/api/paas/v4",
     "gemini-key.txt": "https://generativelanguage.googleapis.com",
+    "minimax-key.txt": "https://api.minimax.cn/v1",
 }
 
 
@@ -396,6 +397,8 @@ def _sample(client, cfg, task, index, output):
             (c.get("finishReason") for c in raw.get("candidates", []) if c.get("finishReason")),
             None,
         )
+        if not finish and raw.get("choices"):
+            finish = raw["choices"][0].get("finish_reason")
         if finish in (
             "MAX_TOKENS",
             "STOP",

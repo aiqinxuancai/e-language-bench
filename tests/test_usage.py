@@ -6,16 +6,18 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from elang_bench.api import ApiResponse
+from elang_bench.sampling import SYSTEM, streamed, usage_counts
 from elang_bench.sampling import sample as request_sample
-from elang_bench.sampling import streamed, usage_counts
+from elang_bench.toolchain import digest
 from scripts.export_usage import (
     carbon_estimate,
     meter_totals,
     metered_tokens,
     publish_prices,
+    summarize,
     summary,
 )
 
@@ -32,6 +34,85 @@ def sample(ms, usage=None, *, retried=False, blank=False):
 
 
 class CostTest(unittest.TestCase):
+    def test_minimax_bills_all_three_rounds_from_native_counters(self):
+        task = Mock(id="test")
+        model = "MiniMax-M4"
+        fields = {
+            "model": model,
+            "reasoning_effort": "max",
+            "protocol": "openai_chat",
+            "base_url": "https://example.invalid",
+        }
+        manifest = dict(
+            **fields,
+            dataset_sha256="sha",
+            tasks=[task.id],
+            samples_per_task=3,
+            system_hash=digest(SYSTEM),
+        )
+        row = {
+            "model": model,
+            "effort": "max",
+            "reportUrl": "reports/test/report.md",
+            "emptyAnswers": 0,
+        }
+        meta = {"datasetSha256": "sha", "samplesPerModel": 3}
+        raw = {
+            "model": model,
+            "choices": [
+                {"finish_reason": "stop", "message": {"reasoning_content": "private"}}
+            ],
+            "usage": {
+                "prompt_tokens": 400,
+                "completion_tokens": 1024,
+                "total_tokens": 1424,
+                "prompt_tokens_details": {"cached_tokens": 128},
+                "completion_tokens_details": {"reasoning_tokens": 900},
+            },
+        }
+        task.prompt.return_value = "test"
+        client = Mock(api_key="dummy-secret")
+        client.complete.return_value = ApiResponse(True, 200, "ok", raw, 1000, 1)
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch("scripts.export_usage.ROOT", Path(directory)),
+        ):
+            folder = Path(directory) / "results/test"
+            (folder / "records").mkdir(parents=True)
+            (folder / "manifest.json").write_text(json.dumps(manifest))
+            for index in (1, 2, 3):
+                filename = f"test-{index}.json"
+                if index == 3:
+                    client.complete.side_effect = [TimeoutError(), client.complete.return_value]
+                    failed = request_sample(
+                        client, fields, task, index, folder / "responses" / filename
+                    )
+                    self.assertFalse(failed["ok"])
+                response = request_sample(
+                    client, fields, task, index, folder / "responses" / filename
+                )
+                self.assertEqual(response["finish_reason"], "stop")
+                self.assertNotIn("private", json.dumps(response))
+                record = {
+                    "id": task.id,
+                    "sample": index,
+                    "content_sha256": digest("ok"),
+                    "elapsed_ms": 1000,
+                }
+                (folder / "records" / filename).write_text(json.dumps(record))
+            usage = row["usage"] = summarize(row, meta, [task])
+            publish_prices({"meta": meta, "models": [row]})
+        self.assertIsNone(usage["tokenizer"])
+        self.assertEqual(usage["meter"]["source"], "scored")
+        self.assertEqual(usage["usageSamples"], 3)
+        self.assertEqual(usage["priceDate"], "2026-12-16")
+        self.assertEqual(usage["retriedSamples"], 1)
+        self.assertEqual(usage["rounds"][2]["retriedSamples"], 1)
+        self.assertEqual(usage["estimatedVisibleTokens"], 3 * 124)
+        self.assertAlmostEqual(
+            usage["estimatedCost"], 3 * (272 * 5 + 128 * 0.3 + 1024 * 20) / 6.7066e6
+        )
+
     def test_usd_prices_are_idempotent_and_preserve_unknown_costs(self):
         def model(name):
             return {

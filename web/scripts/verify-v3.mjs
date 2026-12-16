@@ -25,7 +25,10 @@ function verifyUsage({model,usage:u,emptyAnswers}, meta) {
   for (const k of ["samples","usageSamples","retriedSamples","estimatedInputTokens","estimatedVisibleTokens","totalMs"]) {
     assert.equal(sum(k),u[k],model+" rounds mismatch for "+k);
   }
-  if (u.meter?.source==="scored") assert.equal(u.usageSamples,u.samples);
+  if (u.meter?.source==="scored") {
+    assert.equal(u.usageSamples,u.samples);
+    for (const k of ["medianMs","p95Ms","totalMs"]) assert.equal(u.meter[k],u[k]);
+  }
   if (u.reportedUsage) assert.ok(u.usageSamples>=u.reportedUsage.samples);
   if (u.calibration) {
     const c=u.calibration;
@@ -53,11 +56,17 @@ function verifyUsage({model,usage:u,emptyAnswers}, meta) {
     assert.ok(Number.isFinite(u.estimatedCost) && Math.abs(u.estimatedCost-billed*u.samples/m.samples)<1e-8);
   } else assert.equal(u.estimatedCost,null);
   if (/^(glm|deepseek|gpt)-/.test(model)) assert.ok(u.meter,model+" needs metered usage");
-  assert.match(u.tokenizer,/^[\w.-]+\/[\w.-]+$/);
+  if (u.tokenizer===null) {
+    assert.equal(u.meter?.source,"scored");
+    assert.ok(Number.isSafeInteger(u.meter.reasoningTokens));
+    assert.equal(u.estimatedInputTokens,u.meter.inputTokens);
+    assert.equal(u.estimatedVisibleTokens,u.meter.outputTokens-u.meter.reasoningTokens);
+  } else assert.match(u.tokenizer,/^[\w.-]+\/[\w.-]+$/);
   assert.ok(Number.isSafeInteger(u.totalMs) && u.totalMs>0);
   assert.ok(Number.isSafeInteger(u.p95Ms) && u.p95Ms<=u.totalMs);
   assert.ok(Number.isFinite(u.medianMs) && u.medianMs>=0 && u.medianMs<=u.p95Ms);
   assert.equal(u.currency,"USD");
+  assert.match(u.priceDate ?? meta.priceDate,/^\d{4}-\d{2}-\d{2}$/);
   assert.equal(new URL(u.priceSource).protocol,"https:");
   assert.ok(Number.isSafeInteger(u.estimatedInputTokens) && u.estimatedInputTokens>0);
   assert.ok(Number.isSafeInteger(u.estimatedVisibleTokens) && u.estimatedVisibleTokens>=0);
@@ -140,6 +149,12 @@ export async function verifyV3(root) {
     assert.equal(manifest.model,model.model);
     assert.equal(manifest.model_brand,model.provider);
     if(model.model.startsWith("gpt-"))assert.equal(model.provider,"OpenAI");
+    if(model.model==="MiniMax-M4") {
+      assert.equal(model.provider,"MiniMax");
+      assert.equal(model.effort,"max");
+      assert.deepEqual(model.observedModels,[model.model]);
+      assert.equal(model.usage.meter?.source,"scored");
+    }
     assert.equal(manifest.reasoning_effort,model.effort);
     assert.equal(manifest.runtime_available,true);
     assert.equal(manifest.authority,"ide");

@@ -78,7 +78,7 @@ def main(argv: list[str] | None = None) -> int:
     root = project_root()
     parser = argparse.ArgumentParser(description="易语言大模型编译基准")
     parser.add_argument("--config", type=Path, default=root / "config" / "bench.json")
-    parser.add_argument("--model", help="覆盖配置中的模型名")
+    parser.add_argument("--model", help="指定模型名。与 --models 同用时只运行列表中的匹配项")
     parser.add_argument("--base-url", help="覆盖配置中的 API 地址")
     parser.add_argument("--protocol", help="覆盖配置中的传输协议")
     parser.add_argument("--reasoning-effort", help="覆盖配置中的思考等级")
@@ -122,7 +122,14 @@ def main(argv: list[str] | None = None) -> int:
             elif args.command == "task-verify":
                 return 0 if verify_suite(pipe, args.task, args.generate_expected) else 1
             else:
-                configs = [config | m for m in load_config(args.models)] if args.models else [config]
+                configs = [config]
+                if args.models:
+                    entries = load_config(args.models)
+                    if args.model is not None:
+                        entries = [m for m in entries if m["model"].casefold() == args.model.casefold()]
+                        if len(entries) != 1:
+                            raise ValueError("--model must match exactly one entry in --models")
+                    configs = [config | m for m in entries]
                 count = args.samples if args.samples is not None else config.get("samples_per_task", 1)
                 prefix = args.run_id or datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
                 workers = args.workers if args.workers is not None else config.get("parallel_workers", 1)

@@ -268,10 +268,32 @@ class SuiteTests(unittest.TestCase):
                 ),
                 0,
             )
-        self.assertEqual(len(run.call_args.args[1]), 9)
+        self.assertEqual(
+            [m["model"] for m in run.call_args.args[1]],
+            [m["model"] for m in load_json(ROOT / "config/models.v3.json")],
+        )
         self.assertEqual(run.call_args.kwargs["count"], 3)
         self.assertTrue(run.call_args.kwargs["offline"])
         self.assertEqual(run.call_args.kwargs["prefix"], "cal-")
+
+    def test_select_one_configured_model(self):
+        args = [
+            "--config", str(ROOT / "config/bench.v3.example.json"),
+            "--model", "minimax-m4", "run", "--models", str(ROOT / "config/models.v3.json"),
+            "--samples", "3", "--run-id", "cal", "--offline",
+        ]
+        with patch("elang_bench.toolchain.Pipeline"), patch.object(v3, "run_many", return_value=True) as run:
+            self.assertEqual(cli.main(args), 0)
+            model, = run.call_args.args[1]
+            self.assertEqual(model["model"], "MiniMax-M4")
+            self.assertEqual(model["reasoning_effort"], "max")
+            self.assertEqual(model["key_file"], "minimax-key.txt")
+            self.assertEqual(run.call_args.kwargs["prefix"], "cal-")
+            self.assertTrue(run.call_args.kwargs["offline"])
+            args[3] = "nonexistent-model"
+            with patch("sys.stderr"):
+                self.assertEqual(cli.main(args), 1)
+            run.assert_called_once()
 
 
 class SamplingTests(unittest.TestCase):

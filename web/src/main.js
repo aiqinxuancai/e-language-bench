@@ -4,10 +4,12 @@ import openaiLogo from "@lobehub/icons-static-svg/icons/openai.svg?no-inline";
 import geminiLogo from "@lobehub/icons-static-svg/icons/gemini-color.svg?no-inline";
 import deepseekLogo from "@lobehub/icons-static-svg/icons/deepseek-color.svg?no-inline";
 import zhipuLogo from "@lobehub/icons-static-svg/icons/zhipu-color.svg?no-inline";
+import minimaxLogo from "@lobehub/icons-static-svg/icons/minimax-color.svg?no-inline";
 import "./styles.css";
 
 const logos = new Map([
   ["gpt",openaiLogo], ["gemini",geminiLogo], ["deepseek",deepseekLogo], ["glm",zhipuLogo],
+  ["minimax",minimaxLogo],
 ]);
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -95,6 +97,8 @@ function matrix(){
 }
 function method(){
   const {meta,reviewCount,models}=state.data;
+  const scored=models.filter(m=>m.usage.meter?.source==="scored").map(m=>m.model).join("、");
+  const direct=scored?`${esc(scored)} 按三轮 ${meta.samplesPerModel} 份评分样本的接口用量估费。`:"";
   const extra=models.filter(m=>m.usage.meter?.source==="supplemental");
   const brands=[...new Set(extra.map(m=>m.provider))].join("、");
   const basis=brands?`${esc(brands)} 按补测一轮 ${meta.taskCount} 题的接口用量乘以 3 估费。`:"";
@@ -110,8 +114,8 @@ function method(){
     <article class="panel method"><h2>如何阅读成绩</h2>
     <h3>严格通过率与综合得分</h3><p>每题独立采样 3 次，先对同题取平均，再对 54 道题等权平均。通过编译、通过所有计分用例且满足所有结构约束才算严格通过。契约失败计零分，接口和环境故障等待补测。</p>
     <h3>基准与契约失败</h3><p>以官方接口返回的 deepseek-flash 为基准。分差按未四舍五入的综合得分计算。能力分仅统计响应契约合格的样本，便于单独观察格式错误的影响。编译率仅统计 50 道程序题。</p>
-    <h3>采样设置</h3><p>DeepSeek 使用 max，GLM 和 Gemini 使用 high，OpenAI 的 GPT 系列使用 xhigh。Gemini 每次输出上限为 16,384 token，包含推理开销。模型完成请求但未返回正文时按空答计零。</p>
-    <h3>耗时与三轮估费</h3><p>耗时取原榜单 ${meta.samplesPerModel} 份回答的请求中位数。${basis}${rough}普通输入、缓存命中和含推理的输出分别计价。DeepSeek 采用高峰价。美元折算采用 ${esc(meta.priceDate)} 的<a class="fx-source" href="${esc(meta.exchangeRateSource)}" target="_blank" rel="noopener noreferrer">汇率中间价 ↗</a>。估费不含失败尝试，实际扣费以账单为准。</p>
+    <h3>采样设置</h3><p>DeepSeek 和 MiniMax 使用 max，GLM 和 Gemini 使用 high，OpenAI 的 GPT 系列使用 xhigh。Gemini 每次输出上限为 16,384 token，包含推理开销。模型完成请求但未返回正文时按空答计零。</p>
+    <h3>耗时与三轮估费</h3><p>耗时取每款模型 ${meta.samplesPerModel} 份回答的单次请求中位数。${direct}${basis}${rough}普通输入、缓存命中和含推理的输出分别计价。DeepSeek 采用高峰价。美元折算统一采用 ${esc(meta.priceDate)} 的<a class="fx-source" href="${esc(meta.exchangeRateSource)}" target="_blank" rel="noopener noreferrer">汇率中间价 ↗</a>。估费不含失败尝试，实际扣费以账单为准。</p>
     <p>用量不足以估算费用时显示「—」。耗时和费用均不参与评分。</p>
     <h3>工具链差异</h3><p>使用易语言 5.95 IDE 静态编译并运行，e-packager ${esc(meta.ePackagerVersion)} 做差分。两条链的差异单独记录。${meta.featureCount} 个探针中，${meta.verifiedFeatures} 个双链一致。</p>
     <h3>候选题库</h3><p>当前为校准成绩。${reviewCount} 道题触发饱和、全零或低相关复核条件。题目修订后的成绩将独立建榜。</p>

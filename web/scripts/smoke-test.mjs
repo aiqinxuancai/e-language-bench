@@ -7,7 +7,7 @@ const out = resolve("web/test-artifacts");
 await mkdir(out, { recursive: true });
 const base = process.env.WEB_BASE_URL || "http://127.0.0.1:4198";
 const data = JSON.parse(await readFile("web/public/v3.json", "utf8"));
-const logoNames = { OpenAI:"openai", Google:"gemini-color", DeepSeek:"deepseek-color", "智谱":"zhipu-color" };
+const logoNames = { OpenAI:"openai", Google:"gemini-color", DeepSeek:"deepseek-color", "智谱":"zhipu-color", MiniMax:"minimax-color" };
 const localChrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const browser = await chromium.launch(existsSync(localChrome) ? { executablePath: localChrome } : {});
 const errors = [];
@@ -73,6 +73,20 @@ try {
     const search = page.locator("#model-search");
     await search.fill("not-a-model");
     await expect(page.locator("#empty-state")).toBeVisible();
+    const m4=data.models.find(m=>m.model==="MiniMax-M4");
+    if (m4) {
+      await search.fill("minimax-m4");
+      await expect(rows).toHaveCount(1);
+      await expect(rows.locator(".id b")).toHaveText(m4.model);
+      await expect(rows.locator(".id small")).toContainText("max");
+      await rows.locator("button").click();
+      await expect(page.locator("#dialog-title")).toHaveText(m4.model);
+      await expect(page.locator("#dialog-body")).toContainText("API 返回 MiniMax-M4");
+      await expect(page.locator("#dialog-body a").first()).toHaveAttribute("href","/"+m4.reportUrl);
+      await page.keyboard.press("Escape");
+      const scored=data.models.filter(m=>m.usage.meter?.source==="scored").map(m=>m.model);
+      await expect(page.locator("[data-view=scoring]")).toContainText(`${scored.join("、")} 按三轮 ${m4.usage.samples} 份评分样本的接口用量估费`);
+    }
     const gpt = data.models.filter(m => m.model.startsWith("gpt-"));
     if (gpt.length) {
       await search.fill("OpenAI");

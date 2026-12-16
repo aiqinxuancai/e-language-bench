@@ -31,6 +31,8 @@ VOCAB_HASHES = {
 }
 # Public standard rates per million uncached input / output tokens.
 PRICE_DATE = "2026-12-15"
+# Later additions keep their own quote date and the same exchange rate.
+MODEL_PRICE_DATES = {"MiniMax-M4": "2026-12-16"}
 # USD/CNY central parity for PRICE_DATE. Keep native list prices in PRICES.
 CNY_PER_USD = 6.7066
 FX_SOURCE = "https://www.xinhuanet.com/20261215/e380a3a2cc304adaac46324a90b024f5/c.html"
@@ -38,6 +40,7 @@ DS_PRICE = "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/"
 GLM_PRICE = "https://open.bigmodel.cn/pricing"
 GPT_PRICE = "https://developers.openai.com/api/docs/pricing/"
 GEMINI_PRICE = "https://ai.google.dev/gemini-api/docs/pricing"
+MINIMAX_PRICE = "https://platform.minimax.cn/docs/pricing/overview"
 # Each rate is (uncached input, output including reasoning, cached input).
 PRICES = {
     "deepseek-flash": (
@@ -54,6 +57,7 @@ PRICES = {
     "gemini-4-carbon": (GEMMA, "USD", GEMINI_PRICE, [(4, 20, 0.20)]),
     "gemini-4-neon": (GEMMA, "USD", GEMINI_PRICE, [(3, 15, 0.15)]),
     "gemini-4-hydrogen": (GEMMA, "USD", GEMINI_PRICE, [(1.5, 7.5, 0.075)]),
+    "MiniMax-M4": (None, "CNY", MINIMAX_PRICE, [(5, 20, 0.30)]),
 }
 
 
@@ -190,6 +194,8 @@ def publish_prices(snapshot):
         model = row["model"]
         usage["currency"] = "USD"
         usage["priceSource"] = PRICES[model][2]
+        if model in MODEL_PRICE_DATES:
+            usage["priceDate"] = MODEL_PRICE_DATES[model]
         usage["rates"] = [
             {
                 "inputPerMillion": i,
@@ -322,10 +328,7 @@ def summary(samples):
 
 def summarize(row, meta, items):
     repo = PRICES[row["model"]][0]
-    tokenizer = encoder(repo)
-
-    def count(text):
-        return len(tokenizer.encode(text, add_special_tokens=False))
+    tokenizer = encoder(repo) if repo else None
 
     run_id = Path(row["reportUrl"]).parent.name
     folder = ROOT / "results" / run_id
@@ -352,9 +355,13 @@ def summarize(row, meta, items):
         "candidateTokens": 0,
         "estimatedCandidateTokens": 0,
     }
-    system = count(SYSTEM)
+    if tokenizer:
+        system = len(tokenizer.encode(SYSTEM, add_special_tokens=False))
     for task in items:
-        prompt = system + count(task.prompt())
+        if tokenizer:
+            prompt = system + len(
+                tokenizer.encode(task.prompt(), add_special_tokens=False)
+            )
         for index in range(1, manifest["samples_per_task"] + 1):
             name = f"{task.id}-{index}.json"
             record = load_json(folder / "records" / name)
@@ -373,19 +380,32 @@ def summarize(row, meta, items):
             ):
                 raise ValueError(f"Sample mismatch for {run_id}/{name}")
             responses.append(response)
-            visible = count(response["content"])
+            usage = response.get("usage", {})
+            counters = metered_tokens(usage)
+            if tokenizer:
+                visible = len(
+                    tokenizer.encode(response["content"], add_special_tokens=False)
+                )
+            else:
+                # Text-only runs with native counters need no proxy vocabulary.
+                if not counters or counters["reasoningTokens"] is None:
+                    raise ValueError(
+                        f"Missing native token breakdown for {run_id}/{name}"
+                    )
+                prompt = counters["inputTokens"]
+                visible = counters["outputTokens"] - counters["reasoningTokens"]
             blank = not response["content"].strip()
             empty += blank
-            usage = response.get("usage", {})
             samples.append(
                 {
                     "index": index,
                     "ms": record["elapsed_ms"],
-                    "retried": response["attempts"] > 1,
+                    "retried": response["attempts"] > 1
+                    or bool(response.get("prior_failures")),
                     "blank": blank,
                     "visible": visible,
                     "prompt": prompt,
-                    "metered": metered_tokens(usage) is not None,
+                    "metered": counters is not None,
                     "usage": usage
                     if "thoughtsTokenCount" in usage and "totalTokenCount" in usage
                     else None,

@@ -2,10 +2,10 @@
   "meta": {
     "benchmarkVersion": "v3-deep",
     "release": "v3.0-rc",
-    "latestResultAt": "2026-12-15T04:40:07.925233+00:00",
+    "latestResultAt": "2026-12-16T08:31:53.631045+00:00",
     "taskCount": 54,
     "samplesPerModel": 162,
-    "modelCount": 9,
+    "modelCount": 10,
     "verifiedFeatures": 49,
     "featureCount": 60,
     "datasetSha256": "6dce1d889d308a311bf0cfd5d54ffe2924932ef74712e47d022ef00aaaf3823a",
@@ -1225,6 +1225,157 @@
       }
     },
     {
+      "model": "MiniMax-M4",
+      "provider": "MiniMax",
+      "effort": "max",
+      "total": 56.68264,
+      "compileRate": 0.55333,
+      "passAt1": 0.54938,
+      "error": 0.049186,
+      "contractRate": 0,
+      "divergences": 7,
+      "components": {
+        "functional": 37.58039,
+        "constraints": 10.95686,
+        "engineering": 5.34667
+      },
+      "difficulty": {
+        "L1": 54.54545,
+        "L2": 55.31373,
+        "L3": 59.64912
+      },
+      "observedModels": [
+        "MiniMax-M4"
+      ],
+      "ability": 56.68264,
+      "emptyAnswers": 0,
+      "confirmedTokenLimitedEmpty": 0,
+      "reasons": {
+        "compile": 11,
+        "pack": 42,
+        "passed": 89,
+        "restricted_command": 14,
+        "wrong_answer": 6
+      },
+      "categories": [
+        {
+          "key": "A",
+          "label": "核心库语义",
+          "score": 33.33333
+        },
+        {
+          "key": "B",
+          "label": "类型与数据",
+          "score": 46.55742
+        },
+        {
+          "key": "C",
+          "label": "算法与流程",
+          "score": 37.5
+        },
+        {
+          "key": "D",
+          "label": "面向对象",
+          "score": 66.66667
+        },
+        {
+          "key": "E",
+          "label": "多文件工程",
+          "score": 88.88889
+        },
+        {
+          "key": "F",
+          "label": "系统互操作",
+          "score": 50.66013
+        },
+        {
+          "key": "G",
+          "label": "阅读与修复",
+          "score": 95.83333
+        },
+        {
+          "key": "H",
+          "label": "跨语言迁移",
+          "score": 32.75
+        }
+      ],
+      "reportUrl": "reports/cal-MiniMax-M4/report.md",
+      "rank": 9,
+      "usage": {
+        "samples": 162,
+        "totalMs": 7496912,
+        "medianMs": 33188.0,
+        "p95Ms": 116234,
+        "estimatedInputTokens": 68648,
+        "estimatedVisibleTokens": 24680,
+        "usageSamples": 162,
+        "retriedSamples": 1,
+        "estimatedCost": 1.7425252736,
+        "rounds": [
+          {
+            "samples": 54,
+            "totalMs": 2466991,
+            "medianMs": 28898.0,
+            "p95Ms": 96500,
+            "estimatedInputTokens": 22887,
+            "estimatedVisibleTokens": 8960,
+            "usageSamples": 54,
+            "retriedSamples": 0,
+            "estimatedCost": null
+          },
+          {
+            "samples": 54,
+            "totalMs": 2584977,
+            "medianMs": 32609.5,
+            "p95Ms": 155234,
+            "estimatedInputTokens": 22874,
+            "estimatedVisibleTokens": 7977,
+            "usageSamples": 54,
+            "retriedSamples": 0,
+            "estimatedCost": null
+          },
+          {
+            "samples": 54,
+            "totalMs": 2444944,
+            "medianMs": 36890.5,
+            "p95Ms": 116234,
+            "estimatedInputTokens": 22887,
+            "estimatedVisibleTokens": 7743,
+            "usageSamples": 54,
+            "retriedSamples": 1,
+            "estimatedCost": null
+          }
+        ],
+        "calibration": null,
+        "meter": {
+          "inputTokens": 68648,
+          "outputTokens": 577311,
+          "cachedTokens": 43200,
+          "reasoningTokens": 552631,
+          "samples": 162,
+          "totalMs": 7496912,
+          "medianMs": 33188.0,
+          "p95Ms": 116234,
+          "source": "scored",
+          "ratePeriod": "standard",
+          "costUsd": 1.7425252736
+        },
+        "tokenizer": null,
+        "reportedUsage": null,
+        "currency": "USD",
+        "priceSource": "https://platform.minimax.cn/docs/pricing/overview",
+        "priceDate": "2026-12-16",
+        "rates": [
+          {
+            "inputPerMillion": 0.7455342498434379,
+            "outputPerMillion": 2.9821369993737514,
+            "cachedPerMillion": 0.04473205499060627,
+            "estimatedTextCost": 0.1247785763
+          }
+        ]
+      }
+    },
+    {
       "model": "glm-5.3-flash",
       "provider": "智谱",
       "effort": "high",
@@ -1302,7 +1453,7 @@
         }
       ],
       "reportUrl": "reports/cal-glm-5.3-flash/report.md",
-      "rank": 9,
+      "rank": 10,
       "usage": {
         "samples": 162,
         "totalMs": 8115728,

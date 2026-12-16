@@ -43,7 +43,7 @@ py -3.11 -m elang_bench task-verify
 
 ### 2. 采样与复评
 
-单模型使用本地配置和环境变量 `ELANG_BENCH_API_KEY`。批量校准使用 [模型配置](config/models.v3.json) 与 `.temp/` 下的单行凭据文件。DeepSeek、智谱、Gemini 分别使用 `ds-key.txt`、`glm-key.txt`、`gemini-key.txt`。
+单模型使用本地配置和环境变量 `ELANG_BENCH_API_KEY`。也可从[模型配置](config/models.v3.json)选取一个模型或运行整批。DeepSeek、智谱、Gemini、MiniMax 分别使用 `.temp/` 下的单行凭据文件 `ds-key.txt`、`glm-key.txt`、`gemini-key.txt`、`minimax-key.txt`。MiniMax 使用[国内官方接口](https://platform.minimax.cn/docs/api-reference/text-openai-api)。
 
 OpenAI GPT 系列在榜单上按模型品牌展示。请求地址、接口标识和凭据文件名由本机配置 `config/local/routes.json` 提供，该文件不纳入版本控制。首次运行完整批次前，按实际接口替换以下示例值，同一批次续跑时保留原配置。
 
@@ -61,7 +61,10 @@ OpenAI GPT 系列在榜单上按模型品牌展示。请求地址、接口标识
 # 单模型快速模式，54 个样本
 py -3.11 scripts/bench.py --samples 1 --run-id quick
 
-# 九个模型完整校准，目标 1,458 个样本，会产生 API 费用
+# 仅运行 MiniMax-M4，使用 max 档，首次执行将采集 162 份回答
+py -3.11 scripts/bench.py --models config/models.v3.json --model minimax-m4 --samples 3 --run-id cal --workers 12
+
+# 十个模型完整校准，目标 1,620 个样本，会产生 API 费用
 py -3.11 scripts/bench.py --models config/models.v3.json --samples 3 --run-id cal
 
 # 使用已保存的响应补评，完全离线
@@ -71,7 +74,7 @@ py -3.11 scripts/bench.py --models config/models.v3.json --samples 3 --run-id ca
 py -3.11 -m elang_bench report cal-deepseek-flash --rescore
 ```
 
-批量编号会附加模型名。`--workers` 控制各模型的请求并发，`parallel_cases` 和 `ide_workers` 控制本地评测和 IDE 编译并发。续跑时会核验题库、工具链、题面、请求参数及样本编号。网络或环境故障需要补测，记录不完整时没有综合分。
+批量编号会附加模型名。搭配 `--models` 使用时，`--model` 忽略大小写并且必须恰好匹配一个模型，实际请求和目录沿用配置中的原名。`--workers` 控制各模型的请求并发，`parallel_cases` 和 `ide_workers` 控制本地评测和 IDE 编译并发。续跑时会核验题库、工具链、题面、请求参数及样本编号。网络或环境故障需要补测，记录不完整时没有综合分。
 
 ### 3. 理解得分
 
@@ -91,13 +94,14 @@ py -3.11 -m elang_bench report cal-deepseek-flash --rescore
 
 | 模型 | 本次估算依据 |
 | --- | --- |
+| MiniMax-M4 | 按三轮 162 份回答各自的输入、缓存命中和含推理输出计数计算。采用[国内公开单价](https://platform.minimax.cn/docs/pricing/overview)，每百万 token 普通输入 5 元、缓存读取 0.30 元、输出 20 元 |
 | DeepSeek、两款 GLM、三款 GPT | 独立补测一轮 54 题，按接口计数和公开单价计算一轮费用，再乘以 3。保留原榜成绩和耗时 |
 | Gemini 4 Carbon | 沿用原有 26 份计数与同模型请求耗时的粗估 |
 | Gemini 4 Neon、Hydrogen | 缺少计数，显示「—」 |
 
 每次新评测都要记录请求起始时间、耗时、重试、输入、输出、缓存命中、推理和总 token 数，保留接口未提供的字段为空。流式响应也要收集最终用量。输出计数已含推理，命中缓存的输入单独计价。详见[基准记录要求](docs/v3-deep-benchmark-plan.md#61-用量耗时和估费记录要求)。
 
-单价取自 2026-12-15 的 [DeepSeek](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)、[智谱](https://open.bigmodel.cn/pricing)、[OpenAI](https://developers.openai.com/api/docs/pricing/) 和 [Google](https://ai.google.dev/gemini-api/docs/pricing) 公开定价。网页和公开快照统一以 USD 计价。DeepSeek 和智谱的人民币单价按[当日汇率中间价](https://www.xinhuanet.com/20261215/e380a3a2cc304adaac46324a90b024f5/c.html)折算，1 USD 兑 6.7066 CNY。按原始精度计算费用，最后再按显示精度取舍。维护者更新价格时同步核对 `scripts/export_usage.py` 中的原币单价、定价日、汇率和来源。
+原榜单价取自 2026-12-15 的 [DeepSeek](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)、[智谱](https://open.bigmodel.cn/pricing)、[OpenAI](https://developers.openai.com/api/docs/pricing/) 和 [Google](https://ai.google.dev/gemini-api/docs/pricing) 公开定价。2026-12-16 加入 MiniMax-M4。网页和公开快照统一以 USD 计价，所有人民币单价沿用 [2026-12-15 汇率中间价](https://www.xinhuanet.com/20261215/e380a3a2cc304adaac46324a90b024f5/c.html)折算，1 USD 兑 6.7066 CNY。按原始精度计算费用，最后再按显示精度取舍。维护者更新价格时同步核对 `scripts/export_usage.py` 中的原币单价、定价日、汇率和来源。
 
 ### 仅统计已有响应
 
