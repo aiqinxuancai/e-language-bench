@@ -48,6 +48,15 @@ function verifyUsage({model,usage:u,emptyAnswers}, meta) {
     for (const [k,max] of [["cachedTokens",m.inputTokens],["reasoningTokens",m.outputTokens]]) {
       assert.ok(m[k]===null || (Number.isSafeInteger(m[k]) && m[k]>=0 && m[k]<=max));
     }
+    if (m.cacheSamples!=null) {
+      assert.ok(Number.isSafeInteger(m.cacheSamples) && m.cacheSamples>0 && m.cacheSamples<m.samples);
+      assert.ok(Number.isSafeInteger(m.cachedTokens));
+    }
+    if (m.cacheWriteTokens!=null) {
+      assert.ok(Number.isSafeInteger(m.cacheWriteSamples) && m.cacheWriteSamples>0 && m.cacheWriteSamples<=m.samples);
+      assert.ok(Number.isSafeInteger(m.cacheWriteTokens) && m.cacheWriteTokens>=0);
+      assert.ok(m.cacheWriteTokens+(m.cachedTokens??0)<=m.inputTokens);
+    }
     const rate=u.rates.at(-1);
     const cached=m.cachedTokens??0;
     const billed=((m.inputTokens-cached)*rate.inputPerMillion + cached*rate.cachedPerMillion +
@@ -103,6 +112,15 @@ async function fingerprint(root) {
     JSON.stringify(name) + ": " + JSON.stringify(files[name])).join(", ") + "}");
 }
 
+function comparableProbes(report) {
+  const {identity,probes,probes_sha256}=structuredClone(report);
+  delete identity.tool_hashes.autolinker;
+  for (const result of Object.values(probes)) {
+    for (const engine of ["ep","ide"]) if(result[engine]) delete result[engine].elapsed_ms;
+  }
+  return {identity,probes,probes_sha256};
+}
+
 export async function verifyV3(root) {
   const base = resolve(root,"web/public");
   const {meta, models, categories, reviewCount} = await json(resolve(base,"v3.json"));
@@ -133,7 +151,14 @@ export async function verifyV3(root) {
   if (models.length) assert.deepEqual(new Set(calibration.tasks.map(t=>t.id)),new Set(suite.tasks));
   assert.match(meta.ePackagerVersion,/^v?\d+\.\d+\.\d+$/);
   assert.deepEqual(categories.map(c=>c.key),[..."ABCDEFGH"]);
-  let conformanceHash;
+  const reports=new Map();
+  for (const report of [probes,...probes.additional_reports]) {
+    assert.match(report.conformance_hash,hash);
+    assert.ok(!reports.has(report.conformance_hash));
+    assert.ok(!("linker" in report.identity));
+    assert.deepEqual(comparableProbes(report),comparableProbes(probes),"Incompatible compiler probe results");
+    reports.set(report.conformance_hash,report.identity);
+  }
   for (const [index,model] of models.entries()) {
     verifyUsage(model,meta);
     assert.equal(model.rank,index+1);
@@ -149,10 +174,11 @@ export async function verifyV3(root) {
     assert.equal(manifest.model,model.model);
     assert.equal(manifest.model_brand,model.provider);
     if(model.model.startsWith("gpt-"))assert.equal(model.provider,"OpenAI");
-    if(model.model==="MiniMax-M4") {
-      assert.equal(model.provider,"MiniMax");
+    if(["MiniMax-M4","kimi-k3.2-flash"].includes(model.model)) {
+      assert.equal(model.provider,model.model==="MiniMax-M4"?"MiniMax":"Kimi");
       assert.equal(model.effort,"max");
       assert.deepEqual(model.observedModels,[model.model]);
+      assert.deepEqual(card.observed_models,model.observedModels);
       assert.equal(model.usage.meter?.source,"scored");
     }
     assert.equal(manifest.reasoning_effort,model.effort);
@@ -161,13 +187,15 @@ export async function verifyV3(root) {
     assert.equal(manifest.samples_per_task,3);
     assert.deepEqual(manifest.tracks,["raw"]);
     assert.deepEqual(manifest.tasks,suite.tasks);
-    assert.deepEqual(manifest.tool_hashes,probes.identity.tool_hashes);
+    const identity=reports.get(manifest.conformance_hash);
+    assert.ok(identity,"Missing toolchain report for "+model.model);
+    assert.equal(manifest.authority,identity.authority);
+    assert.equal(manifest.e_packager_version,identity.e_packager_version);
+    assert.deepEqual(manifest.tool_hashes,identity.tool_hashes);
     for (const key of ["e_packager","eide","adapter","autolinker","autolinker_test","krnln","krnln_static","linker"]) {
       assert.match(manifest.tool_hashes[key],hash);
     }
     assert.match(manifest.conformance_hash,hash);
-    conformanceHash ??= manifest.conformance_hash;
-    assert.equal(manifest.conformance_hash,conformanceHash);
     for(const field of ["base_url","linker","api_key","key_file","provider","route"]) assert.ok(!(field in manifest));
     assert.equal(card.run_status,"complete");
     assert.equal(card.expected_records,meta.samplesPerModel);

@@ -8,5 +8,6 @@
   {"model":"gemini-4-carbon","provider":"Google","base_url":"https://generativelanguage.googleapis.com","protocol":"gemini_generate_content","reasoning_effort":"high","key_file":"gemini-key.txt"},
   {"model":"gemini-4-neon","provider":"Google","base_url":"https://generativelanguage.googleapis.com","protocol":"gemini_generate_content","reasoning_effort":"high","key_file":"gemini-key.txt"},
   {"model":"gemini-4-hydrogen","provider":"Google","base_url":"https://generativelanguage.googleapis.com","protocol":"gemini_generate_content","reasoning_effort":"high","key_file":"gemini-key.txt"},
-  {"model":"MiniMax-M4","provider":"MiniMax","base_url":"https://api.minimax.cn/v1","protocol":"openai_chat","reasoning_effort":"max","key_file":"minimax-key.txt","request_first_byte_timeout_seconds":600,"request_total_timeout_seconds":720,"retry_count":0}
+  {"model":"MiniMax-M4","provider":"MiniMax","base_url":"https://api.minimax.cn/v1","protocol":"openai_chat","reasoning_effort":"max","key_file":"minimax-key.txt","request_first_byte_timeout_seconds":600,"request_total_timeout_seconds":720,"retry_count":0},
+  {"model":"kimi-k3.2-flash","model_brand":"Kimi","route":"kimi","protocol":"openai_chat","reasoning_effort":"max","request_first_byte_timeout_seconds":900,"request_total_timeout_seconds":960,"retry_count":0}
 ]

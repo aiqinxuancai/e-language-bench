@@ -62,23 +62,22 @@ def check(pipe):
     print("runtime_available=true", pipe.identity["authority"], len(features), "features", flush=True)
 
 
-def prepare(pipe, cfg, run_id, count):
+def expected_manifest(pipe, cfg, run_id, count, validation_dir, identity):
     if not re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9._-]*", run_id) or count < 1:
         raise ValueError("invalid run id or sample count")
-    folder = pipe.root / "results" / run_id
     layout = pipe.root / cfg["dataset"]
     data = load_json(layout)
     items = tasks(pipe.root, cfg)
     sha = tree_hash(layout.parent)
-    verified = load_json(pipe.root / "results/verified.json")
+    verified = load_json(validation_dir / "verified.json")
     if (
         verified["dataset_sha256"] != sha
         or verified.get("tasks") != [t.id for t in items]
-        or (not pipe.portable and verified["identity"] != pipe.identity)
+        or (not pipe.portable and verified["identity"] != identity)
     ):
         raise ValueError("dataset not verified for this toolchain")
     manifest = dict(
-        pipe.identity,
+        identity,
         run_id=run_id,
         benchmark_version="v3-deep",
         dataset_version=data.get("release", "v3.0-rc"),
@@ -93,9 +92,17 @@ def prepare(pipe, cfg, run_id, count):
         system_hash=digest(SYSTEM),
         sandbox=pipe.sandbox,
         ide_workers=pipe.cfg.get("ide_workers", 2),
-        conformance_hash=sha256_file(pipe.root / "results/conformance-report.json"),
+        conformance_hash=sha256_file(validation_dir / "conformance-report.json"),
         **{k: cfg.get(k) for k in ("model", "provider", "protocol", "reasoning_effort", "base_url")},
     )
+    return manifest, items
+
+
+def prepare(pipe, cfg, run_id, count):
+    # New runs and resumptions always require the installed, verified toolchain.
+    results = pipe.root / "results"
+    manifest, items = expected_manifest(pipe, cfg, run_id, count, results, pipe.identity)
+    folder = results / run_id
     path = folder / "manifest.json"
     if path.exists():
         prev = load_json(path)

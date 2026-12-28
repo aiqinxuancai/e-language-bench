@@ -9,247 +9,248 @@
     "gemini-4-carbon",
     "gemini-4-neon",
     "gemini-4-hydrogen",
-    "MiniMax-M4"
+    "MiniMax-M4",
+    "kimi-k3.2-flash"
   ],
   "tasks": [
     {
       "id": "flow-04",
-      "passAt1": 0.7,
-      "correlation": 0.54307,
+      "passAt1": 0.69697,
+      "correlation": 0.51532,
       "flags": []
     },
     {
       "id": "A-search",
-      "passAt1": 0.73333,
-      "correlation": 0.68654,
+      "passAt1": 0.69697,
+      "correlation": 0.65258,
       "flags": []
     },
     {
       "id": "A-suffix",
-      "passAt1": 0.7,
-      "correlation": 0.68904,
+      "passAt1": 0.69697,
+      "correlation": 0.65309,
       "flags": []
     },
     {
       "id": "A-replace",
-      "passAt1": 0.8,
-      "correlation": 0.57475,
+      "passAt1": 0.78788,
+      "correlation": 0.54328,
       "flags": []
     },
     {
       "id": "A-normal",
-      "passAt1": 0.73333,
-      "correlation": 0.38874,
+      "passAt1": 0.72727,
+      "correlation": 0.37054,
       "flags": []
     },
     {
       "id": "A-count",
-      "passAt1": 0.7,
-      "correlation": 0.40534,
+      "passAt1": 0.66667,
+      "correlation": 0.39686,
       "flags": []
     },
     {
       "id": "A-digits",
-      "passAt1": 0.7,
-      "correlation": 0.81077,
+      "passAt1": 0.72727,
+      "correlation": 0.76467,
       "flags": []
     },
     {
       "id": "A-gbk",
-      "passAt1": 0.5,
-      "correlation": 0.53873,
+      "passAt1": 0.51515,
+      "correlation": 0.4979,
       "flags": []
     },
     {
       "id": "A-mod",
-      "passAt1": 0.83333,
-      "correlation": 0.4503,
+      "passAt1": 0.84848,
+      "correlation": 0.427,
       "flags": []
     },
     {
       "id": "core-04",
-      "passAt1": 0.7,
-      "correlation": 0.6415,
+      "passAt1": 0.72727,
+      "correlation": 0.60017,
       "flags": []
     },
     {
       "id": "abs-04",
-      "passAt1": 0.63333,
-      "correlation": 0.6264,
+      "passAt1": 0.66667,
+      "correlation": 0.57717,
       "flags": []
     },
     {
       "id": "repair-04",
       "passAt1": 0.66667,
-      "correlation": 0.50463,
+      "correlation": 0.47779,
       "flags": []
     },
     {
       "id": "B-flag",
-      "passAt1": 0.83333,
-      "correlation": 0.62564,
+      "passAt1": 0.84848,
+      "correlation": 0.59936,
       "flags": []
     },
     {
       "id": "B-pack",
-      "passAt1": 0.83333,
-      "correlation": 0.42575,
+      "passAt1": 0.84848,
+      "correlation": 0.40287,
       "flags": []
     },
     {
       "id": "B-signed",
-      "passAt1": 0.83333,
-      "correlation": 0.59273,
+      "passAt1": 0.84848,
+      "correlation": 0.56701,
       "flags": []
     },
     {
       "id": "B-unpack",
-      "passAt1": 0.83333,
-      "correlation": 0.42803,
+      "passAt1": 0.81818,
+      "correlation": 0.40562,
       "flags": []
     },
     {
       "id": "B-mask",
-      "passAt1": 0.9,
-      "correlation": 0.4978,
+      "passAt1": 0.87879,
+      "correlation": 0.45604,
       "flags": []
     },
     {
       "id": "F-le",
-      "passAt1": 0.83333,
-      "correlation": 0.37053,
+      "passAt1": 0.84848,
+      "correlation": 0.34853,
       "flags": []
     },
     {
       "id": "F-rgb",
-      "passAt1": 0.8,
-      "correlation": 0.78588,
+      "passAt1": 0.78788,
+      "correlation": 0.73905,
       "flags": []
     },
     {
       "id": "F-align",
-      "passAt1": 0.73333,
-      "correlation": 0.6808,
+      "passAt1": 0.69697,
+      "correlation": 0.64765,
       "flags": []
     },
     {
       "id": "F-coordinate",
-      "passAt1": 0.93333,
-      "correlation": 0.29043,
+      "passAt1": 0.93939,
+      "correlation": 0.27819,
       "flags": []
     },
     {
       "id": "H-floor",
-      "passAt1": 0.76667,
-      "correlation": 0.55646,
+      "passAt1": 0.78788,
+      "correlation": 0.52486,
       "flags": []
     },
     {
       "id": "C-binary",
-      "passAt1": 0.6,
-      "correlation": 0.6617,
+      "passAt1": 0.63636,
+      "correlation": 0.60666,
       "flags": []
     },
     {
       "id": "C-window",
-      "passAt1": 0.73333,
-      "correlation": 0.36897,
+      "passAt1": 0.72727,
+      "correlation": 0.35194,
       "flags": []
     },
     {
       "id": "C-brackets",
-      "passAt1": 0.76667,
-      "correlation": 0.61823,
+      "passAt1": 0.75758,
+      "correlation": 0.58562,
       "flags": []
     },
     {
       "id": "C-dp",
-      "passAt1": 0.73333,
-      "correlation": 0.70627,
+      "passAt1": 0.72727,
+      "correlation": 0.66915,
       "flags": []
     },
     {
       "id": "C-csv",
-      "passAt1": 0.66667,
-      "correlation": 0.85367,
+      "passAt1": 0.69697,
+      "correlation": 0.80167,
       "flags": []
     },
     {
       "id": "C-backtrack",
-      "passAt1": 0.73333,
-      "correlation": 0.74608,
+      "passAt1": 0.75758,
+      "correlation": 0.70603,
       "flags": []
     },
     {
       "id": "C-sort",
-      "passAt1": 0.83333,
-      "correlation": 0.67949,
+      "passAt1": 0.78788,
+      "correlation": 0.6252,
       "flags": []
     },
     {
       "id": "D-sum",
-      "passAt1": 0.93333,
-      "correlation": 0.40812,
+      "passAt1": 0.90909,
+      "correlation": 0.36432,
       "flags": []
     },
     {
       "id": "D-ledger",
-      "passAt1": 0.76667,
-      "correlation": 0.74988,
+      "passAt1": 0.72727,
+      "correlation": 0.70443,
       "flags": []
     },
     {
       "id": "D-peak",
-      "passAt1": 0.8,
-      "correlation": 0.80666,
+      "passAt1": 0.78788,
+      "correlation": 0.75832,
       "flags": []
     },
     {
       "id": "D-previous",
-      "passAt1": 0.8,
-      "correlation": 0.66407,
+      "passAt1": 0.81818,
+      "correlation": 0.63355,
       "flags": []
     },
     {
       "id": "D-roll",
-      "passAt1": 0.73333,
-      "correlation": 0.68685,
+      "passAt1": 0.72727,
+      "correlation": 0.6509,
       "flags": []
     },
     {
       "id": "D-delta",
-      "passAt1": 0.9,
-      "correlation": 0.68285,
+      "passAt1": 0.87879,
+      "correlation": 0.61734,
       "flags": []
     },
     {
       "id": "E-shipping",
-      "passAt1": 0.96667,
-      "correlation": 0.17745,
+      "passAt1": 0.9697,
+      "correlation": 0.16956,
       "flags": []
     },
     {
       "id": "E-grade",
-      "passAt1": 0.96667,
-      "correlation": 0.17776,
+      "passAt1": 0.9697,
+      "correlation": 0.16988,
       "flags": []
     },
     {
       "id": "E-stock",
-      "passAt1": 0.83333,
-      "correlation": 0.72655,
+      "passAt1": 0.75758,
+      "correlation": 0.65186,
       "flags": []
     },
     {
       "id": "E-score",
-      "passAt1": 0.83333,
-      "correlation": 0.54552,
+      "passAt1": 0.75758,
+      "correlation": 0.50213,
       "flags": []
     },
     {
       "id": "E-charge",
-      "passAt1": 0.93333,
-      "correlation": 0.55149,
+      "passAt1": 0.93939,
+      "correlation": 0.53655,
       "flags": []
     },
     {
@@ -270,8 +271,8 @@
     },
     {
       "id": "G-repair2",
-      "passAt1": 0.96667,
-      "correlation": 0.38589,
+      "passAt1": 0.9697,
+      "correlation": 0.37628,
       "flags": []
     },
     {
@@ -284,22 +285,22 @@
     },
     {
       "id": "G-repair4",
-      "passAt1": 0.96667,
-      "correlation": -0.08935,
+      "passAt1": 0.9697,
+      "correlation": -0.09502,
       "flags": [
         "low_correlation"
       ]
     },
     {
       "id": "G-predict1",
-      "passAt1": 0.7,
-      "correlation": 0.93474,
+      "passAt1": 0.63636,
+      "correlation": 0.88473,
       "flags": []
     },
     {
       "id": "G-predict2",
-      "passAt1": 0.96667,
-      "correlation": -0.07905,
+      "passAt1": 0.9697,
+      "correlation": -0.0848,
       "flags": [
         "low_correlation"
       ]
@@ -322,37 +323,37 @@
     },
     {
       "id": "H-slice",
-      "passAt1": 0.76667,
-      "correlation": 0.74784,
+      "passAt1": 0.69697,
+      "correlation": 0.69899,
       "flags": []
     },
     {
       "id": "H-js",
-      "passAt1": 0.76667,
-      "correlation": 0.7261,
+      "passAt1": 0.69697,
+      "correlation": 0.68124,
       "flags": []
     },
     {
       "id": "H-c",
-      "passAt1": 0.7,
-      "correlation": 0.47874,
+      "passAt1": 0.69697,
+      "correlation": 0.45454,
       "flags": []
     },
     {
       "id": "fmt-04",
-      "passAt1": 0.36667,
-      "correlation": 0.60737,
+      "passAt1": 0.33333,
+      "correlation": 0.61244,
       "flags": []
     },
     {
       "id": "F-dpi",
-      "passAt1": 0.86667,
-      "correlation": 0.34385,
+      "passAt1": 0.87879,
+      "correlation": 0.32512,
       "flags": []
     }
   ],
   "bestPassAt1": 1,
-  "medianPassAt1": 0.88889,
+  "medianPassAt1": 0.88272,
   "review": {
     "saturated": [
       "E-clock",

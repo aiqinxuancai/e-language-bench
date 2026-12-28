@@ -36,7 +36,7 @@ py -3.11 -m elang_bench task-verify
 
 单模型使用本地配置和环境变量 `ELANG_BENCH_API_KEY`。也可从[模型配置](../config/models.v3.json)选取一个模型或运行整批。DeepSeek、智谱、Gemini、MiniMax 分别使用 `.temp/` 下的单行凭据文件 `ds-key.txt`、`glm-key.txt`、`gemini-key.txt`、`minimax-key.txt`。MiniMax 使用[国内官方接口](https://platform.minimax.cn/docs/api-reference/text-openai-api)。
 
-OpenAI GPT 系列在榜单上按模型品牌展示。请求地址、接口标识和凭据文件名由本机配置 `config/local/routes.json` 提供，该文件不纳入版本控制。首次运行完整批次前，按实际接口替换以下示例值，同一批次续跑时保留原配置。
+OpenAI GPT 系列和 Kimi 在榜单上按模型品牌展示。请求地址、接口标识和凭据文件名由本机配置 `config/local/routes.json` 提供，该文件不纳入版本控制。凭据保存在 `.temp/` 下，文件名可用 `-key.txt` 或对应的路由名结尾。首次运行时，按实际接口替换以下示例值，同一批次续跑时保留原配置。
 
 ```json
 {
@@ -44,6 +44,11 @@ OpenAI GPT 系列在榜单上按模型品牌展示。请求地址、接口标识
     "base_url": "https://api.example.com/v1",
     "provider": "local-route",
     "key_file": "gpt-key.txt"
+  },
+  "kimi": {
+    "base_url": "https://api.example.com",
+    "provider": "local-route",
+    "key_file": "gateway-kimi.txt"
   }
 }
 ```
@@ -55,11 +60,14 @@ py -3.11 scripts/bench.py --samples 1 --run-id quick
 # 仅运行 MiniMax-M4，使用 max 档，首次执行将采集 162 份回答
 py -3.11 scripts/bench.py --models config/models.v3.json --model minimax-m4 --samples 3 --run-id cal --workers 12
 
-# 十个模型完整校准，目标 1,620 个样本，会产生 API 费用
-py -3.11 scripts/bench.py --models config/models.v3.json --samples 3 --run-id cal
+# 仅运行 Kimi K3.2 Flash，使用 max 档，首次执行将采集 162 份回答
+py -3.11 scripts/bench.py --models config/models.v3.json --model kimi-k3.2-flash --samples 3 --run-id cal --workers 10
 
-# 使用已保存的响应补评，完全离线
-py -3.11 scripts/bench.py --models config/models.v3.json --samples 3 --run-id cal --offline
+# 11 个模型新批次，目标 1,782 个样本，会产生 API 费用
+py -3.11 scripts/bench.py --models config/models.v3.json --samples 3 --run-id new-batch
+
+# 使用已保存的 Kimi 响应补评，完全离线
+py -3.11 scripts/bench.py --models config/models.v3.json --model kimi-k3.2-flash --samples 3 --run-id cal --offline
 
 # 仅按本地记录重算评分和报告
 py -3.11 -m elang_bench report cal-deepseek-flash --rescore

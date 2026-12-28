@@ -8,6 +8,7 @@
 
 | 模型 | 本次估算依据 |
 | --- | --- |
+| Kimi K3.2 Flash | 采用三轮 162 份接口计数和 [Kimi 公开单价](https://www.kimi.com/en/blog/kimi-k3-2-flash)。每百万 token 普通输入 0.30 美元、缓存命中 0.006 美元、含推理输出 1.20 美元。138 份提供缓存明细，其余 24 份按普通输入估算 |
 | MiniMax-M4 | 按三轮 162 份回答各自的输入、缓存命中和含推理输出计数计算。采用[国内公开单价](https://platform.minimax.cn/docs/pricing/overview)，每百万 token 普通输入 5 元、缓存读取 0.30 元、输出 20 元 |
 | DeepSeek、两款 GLM、三款 GPT | 独立补测一轮 54 题，按接口计数和公开单价计算一轮费用，再乘以 3。保留原榜成绩和耗时 |
 | Gemini 4 Carbon | 沿用原有 26 份计数与同模型请求耗时的粗估 |
@@ -38,6 +39,8 @@ py -3.11 scripts/export_usage.py --meter-prefix meter-v3-
 - `scripts/author_v3.py` 用于维护题库。新增题目的期望值使用 `task-verify --task <题号> --generate-expected` 由 IDE 生成，复核后再跑完整门禁。更改题库时另开版本。运行 `py -3.11 scripts/author_v3.py --seed 20261216` 会在 `.temp/drafts/` 中生成独立草案，为 10 道数值题各增加 3 组带种子的隐藏输入。草案须重新生成期望输出并完整复验。
 - `src/elang_bench/` 实现采样、编译、运行、评分和报告。运行明细位于 `results/`，构建缓存位于 `.temp/`，两者均由 Git 忽略。
 - `web/public/` 只发布筛选后的报告和聚合数据。网站可以用已提交的数据独立构建，无需 IDE 或任何模型凭据。
+
+更换 AutoLinker 后，依次运行 `conformance`、`check` 和 `task-verify`。重新生成探针报告前，系统会把配套的旧报告和题库验证记录按报告哈希保存到 `results/toolchains/`。续跑仍须使用该批次原有工具链。合并历史成绩时，导出脚本和网站构建会核对每个模型的工具链哈希。只有 AutoLinker 插件版本和探针耗时可以不同，其余工具、探针定义、输出、退出码和状态都须一致。公开的[双链报告](../web/public/conformance.json)包含各版本的实测结果。
 
 ```powershell
 $env:PYTHONPATH = "src"

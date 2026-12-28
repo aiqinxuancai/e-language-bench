@@ -34,6 +34,48 @@ def sample(ms, usage=None, *, retried=False, blank=False):
 
 
 class CostTest(unittest.TestCase):
+    def test_kimi_keeps_partial_cache_hits_and_bills_reasoning_once(self):
+        def measured(details):
+            usage = usage_counts(
+                {
+                    "usage": {
+                        "prompt_tokens": 300,
+                        "completion_tokens": 700,
+                        "total_tokens": 1000,
+                        "prompt_tokens_details": details,
+                        "completion_tokens_details": {"reasoning_tokens": 600},
+                    }
+                }
+            )
+            return {"usage": usage, "elapsed_ms": 1000}
+
+        responses = [
+            measured({}),
+            measured({"cached_tokens": 0, "cache_write_tokens": 256}),
+            measured({"cached_tokens": 200}),
+        ]
+        meter = meter_totals(responses)
+        self.assertEqual(meter["cacheSamples"], 2)
+        self.assertEqual(meter["cachedTokens"], 200)
+        self.assertEqual(meter["cacheWriteTokens"], 256)
+        self.assertEqual(meter["cacheWriteSamples"], 1)
+        usage = {
+            "meter": meter,
+            "samples": 3,
+            "estimatedInputTokens": 900,
+            "estimatedVisibleTokens": 300,
+        }
+        publish_prices(
+            {"meta": {}, "models": [{"model": "kimi-k3.2-flash", "usage": usage}]}
+        )
+        self.assertEqual(meter["source"], "scored")
+        self.assertEqual(usage["priceDate"], "2026-12-28")
+        self.assertAlmostEqual(
+            usage["estimatedCost"], (700 * 0.30 + 200 * 0.006 + 2100 * 1.20) / 1e6
+        )
+        with self.assertRaises(ValueError):
+            meter_totals([measured({"cached_tokens": 257, "cache_write_tokens": 44})])
+
     def test_minimax_bills_all_three_rounds_from_native_counters(self):
         task = Mock(id="test")
         model = "MiniMax-M4"
@@ -83,7 +125,10 @@ class CostTest(unittest.TestCase):
             for index in (1, 2, 3):
                 filename = f"test-{index}.json"
                 if index == 3:
-                    client.complete.side_effect = [TimeoutError(), client.complete.return_value]
+                    client.complete.side_effect = [
+                        TimeoutError(),
+                        client.complete.return_value,
+                    ]
                     failed = request_sample(
                         client, fields, task, index, folder / "responses" / filename
                     )

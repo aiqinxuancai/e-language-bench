@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -14,7 +15,8 @@ from elang_bench.conformance import checked_features
 from elang_bench.runner import load_json, write_json
 from elang_bench.sampling import cached_response, resolve_route
 from elang_bench.toolchain import Pipeline, digest
-from elang_bench.v3 import prepare, report
+from elang_bench.v3 import expected_manifest, prepare, report
+from elang_bench.workspace import sha256_file
 
 DIMENSIONS = [
     "核心库语义",
@@ -61,6 +63,48 @@ def calibration(all_runs):
     return findings
 
 
+def comparable_probes(probe):
+    """Allow only the AutoLinker plugin and process timings to differ."""
+    identity = probe["identity"]
+    hashes = {k: v for k, v in identity["tool_hashes"].items() if k != "autolinker"}
+    outcomes = {}
+    for name, result in probe["probes"].items():
+        outcomes[name] = {
+            k: {field: value for field, value in v.items() if field != "elapsed_ms"}
+            if k in ("ide", "ep") else v
+            for k, v in result.items()
+        }
+    return identity | {"tool_hashes": hashes}, probe["probes_sha256"], outcomes
+
+
+def checked_run(pipe, cfg, run_id, current, reports):
+    """Verify historical runs against their own gate without resuming them."""
+    if not re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9._-]*", run_id):
+        raise ValueError("invalid run id")
+    results = pipe.root / "results"
+    folder = results / run_id
+    if not (folder / "manifest.json").exists():
+        # Preserve the zero-sample entry in an in-progress calibration.
+        prepare(pipe, cfg, run_id, 3)
+    manifest = load_json(folder / "manifest.json")
+    key = manifest["conformance_hash"]
+    if not re.fullmatch("[0-9a-f]{64}", key):
+        raise ValueError("invalid conformance hash")
+    validation = results
+    if key != sha256_file(results / "conformance-report.json"):
+        validation = results / "toolchains" / key
+    if key not in reports:
+        path = validation / "conformance-report.json"
+        probe = load_json(path)
+        if sha256_file(path) != key or comparable_probes(probe) != comparable_probes(current):
+            raise ValueError(f"incompatible conformance report for {run_id}")
+        reports[key] = probe
+    expected, items = expected_manifest(pipe, cfg, run_id, 3, validation, reports[key]["identity"])
+    if {k: v for k, v in manifest.items() if k != "created_at"} != expected:
+        raise ValueError(f"run identity mismatch in {run_id}")
+    return folder, items, manifest
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--prefix", default="cal-")
@@ -75,13 +119,14 @@ def main():
     cards = {}
     models = []
     incomplete = []
+    current = load_json(ROOT / "results/conformance-report.json")
+    reports = {}
     for entry in load_json(ROOT / "config/models.v3.json"):
         brand = entry.get("model_brand") or entry["provider"]
         m = resolve_route(ROOT, entry)
         run_id = args.prefix + m["model"]
-        folder, items = prepare(pipe, cfg | m, run_id, 3)
+        folder, items, manifest = checked_run(pipe, cfg | m, run_id, current, reports)
         index = {t.id: t for t in items}
-        manifest = load_json(folder / "manifest.json")
         empty_answers = 0
         token_limited_empty = 0
         for path in (folder / "records").glob("*.json"):
@@ -149,8 +194,11 @@ def main():
     models.sort(key=lambda x: (-x["total"], x["model"]))
     for i, m in enumerate(models, 1):
         m["rank"] = i
-    probe = load_json(ROOT / "results/conformance-report.json")
-    probe["identity"].pop("linker", None)
+    for key, probe in reports.items():
+        probe["identity"].pop("linker", None)
+        probe["conformance_hash"] = key
+    probe, *additional = reports.values()
+    probe["additional_reports"] = additional
     write_json(base / "conformance.json", probe)
     findings = calibration(cards)
     pass_rates = [c["pass_at_1"] for c in cards.values()]

@@ -15,7 +15,7 @@ from unittest.mock import Mock, patch
 
 from elang_bench import cli, v3
 from elang_bench.api import ApiResponse, GeminiGenerateContentClient
-from elang_bench.conformance import checked_features, probes
+from elang_bench.conformance import archive_validation, checked_features, probes
 from elang_bench.contract import ContractError, parse_response
 from elang_bench.evaluation import evaluate, execute
 from elang_bench.harness import sources, tasks
@@ -32,6 +32,8 @@ from elang_bench.scoring_v3 import grade, summarize
 from elang_bench.structure import constraints, parse, unsafe
 from elang_bench.taskverify import verify
 from elang_bench.toolchain import MAIN, Pipeline, invoke, tree_hash
+from elang_bench.workspace import sha256_file
+from scripts.export_v3 import checked_run
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = load_json(ROOT / "config/bench.v3.example.json")
@@ -209,6 +211,50 @@ class ScoreTests(unittest.TestCase):
 
 
 class SuiteTests(unittest.TestCase):
+    def test_archived_validation_only_allows_equivalent_plugin_update(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            results = root / "results"
+            path = results / "conformance-report.json"
+            old = {"tool_hashes": {"autolinker": "old", "eide": "same"}}
+            new = {"tool_hashes": {"autolinker": "new", "eide": "same"}}
+            probe = {"identity": old, "probes_sha256": "probes", "probes": {
+                "argv": {"status": "passed", "ide": {"elapsed_ms": 123, "stdout": "ok"}}
+            }}
+            write_json(path, probe)
+            write_json(root / CONFIG["dataset"], {"release": "v3.0-rc"})
+            verified = {"identity": old, "tasks": ["flow-04"],
+                        "dataset_sha256": tree_hash((root / CONFIG["dataset"]).parent)}
+            write_json(results / "verified.json", verified)
+            run_id = "archived"
+            cfg = CONFIG | {"model": "kimi-k3.2-flash"}
+            pipe = Mock(root=root, cfg=cfg, identity=old, sandbox={}, portable=False)
+            with patch.object(v3, "tasks", return_value=[TASKS["flow-04"]]):
+                v3.prepare(pipe, cfg, run_id, 3)
+                archive_validation(results)
+                archived = results / "toolchains" / sha256_file(path)
+                probe["identity"] = pipe.identity = new
+                probe["probes"]["argv"]["ide"]["elapsed_ms"] = 55
+                write_json(path, probe)
+                write_json(results / "verified.json", verified | {"identity": new})
+                with self.assertRaisesRegex(ValueError, "resume identity"):
+                    v3.prepare(pipe, cfg, run_id, 3)
+                reports = {}
+                _, _, manifest = checked_run(pipe, cfg, run_id, probe, reports)
+                self.assertEqual(manifest["tool_hashes"], old["tool_hashes"])
+                self.assertEqual(list(reports), [archived.name])
+                probe["probes"]["argv"]["ide"]["stdout"] = "different"
+                with self.assertRaisesRegex(ValueError, "incompatible"):
+                    checked_run(pipe, cfg, run_id, probe, {})
+                probe["probes"]["argv"]["ide"]["stdout"] = "ok"
+                new["tool_hashes"]["eide"] = "changed"
+                with self.assertRaisesRegex(ValueError, "incompatible"):
+                    checked_run(pipe, cfg, run_id, probe, {})
+                new["tool_hashes"]["eide"] = "same"
+                write_json(archived / "verified.json", verified | {"identity": new})
+                with self.assertRaisesRegex(ValueError, "not verified"):
+                    checked_run(pipe, cfg, run_id, probe, {})
+
     def test_inventory(self):
         self.assertEqual(len(TASKS), 54)
         self.assertEqual(
@@ -317,9 +363,12 @@ class SamplingTests(unittest.TestCase):
             write_json(path, {"gpt": binding})
             resolved = resolve_route(root, config)
             self.assertEqual(resolved, config | binding)
+            dedicated = binding | {"key_file": "gateway-kimi.txt"}
+            write_json(path, {"kimi": dedicated, "gpt": binding})
+            self.assertEqual(resolve_route(root, {"route": "kimi"})["key_file"], "gateway-kimi.txt")
             with self.assertRaisesRegex(ValueError, "mismatch"):
                 client_for(root, resolved | {"base_url": "https://different.invalid"})
-            for key in ["ds-key.txt", "../test-key.txt", "GEMINI-key.txt"]:
+            for key in ["ds-key.txt", "../test-key.txt", "GEMINI-key.txt", "gateway-kimi.txt", "../gateway-gpt.txt"]:
                 write_json(path, {"gpt": binding | {"key_file": key}})
                 with self.assertRaises(ValueError):
                     resolve_route(root, config)

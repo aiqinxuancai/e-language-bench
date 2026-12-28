@@ -1,10 +1,28 @@
 from __future__ import annotations
 
+import shutil
 from concurrent.futures import ThreadPoolExecutor
 
 from .runner import load_json, write_json
 from .sandbox import run_case
 from .toolchain import MAIN, Pipeline, header, tree_hash
+from .workspace import sha256_file
+
+
+def archive_validation(results):
+    """Retain the matched probe and suite reports for runs already scored."""
+    report = results / "conformance-report.json"
+    verified = results / "verified.json"
+    if not report.exists() or not verified.exists():
+        return
+    if load_json(report)["identity"] != load_json(verified)["identity"]:
+        return
+    folder = results / "toolchains" / sha256_file(report)
+    folder.mkdir(parents=True, exist_ok=True)
+    for source in (report, verified):
+        target = folder / source.name
+        if not target.exists():
+            shutil.copyfile(source, target)
 
 
 def probes(directory):
@@ -81,6 +99,7 @@ def conformance(pipe: Pipeline):
     if pipe.identity != pipe.fingerprint():
         raise RuntimeError("toolchain changed")
     report = {"identity": pipe.identity, "probes_sha256": tree_hash(directory), "probes": results}
+    archive_validation(pipe.root / "results")
     write_json(pipe.root / "results/conformance-report.json", report)
     print(sum(x["status"] == "passed" for x in results.values()), "/", len(results))
     return report

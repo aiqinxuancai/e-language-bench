@@ -7,7 +7,7 @@ const out = resolve("web/test-artifacts");
 await mkdir(out, { recursive: true });
 const base = process.env.WEB_BASE_URL || "http://127.0.0.1:4198";
 const data = JSON.parse(await readFile("web/public/v3.json", "utf8"));
-const logoNames = { OpenAI:"openai", Google:"gemini-color", DeepSeek:"deepseek-color", "智谱":"zhipu-color", MiniMax:"minimax-color" };
+const logoNames = { OpenAI:"openai", Google:"gemini-color", DeepSeek:"deepseek-color", "智谱":"zhipu-color", MiniMax:"minimax-color", Kimi:"kimi-color" };
 const localChrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const browser = await chromium.launch(existsSync(localChrome) ? { executablePath: localChrome } : {});
 const errors = [];
@@ -73,19 +73,23 @@ try {
     const search = page.locator("#model-search");
     await search.fill("not-a-model");
     await expect(page.locator("#empty-state")).toBeVisible();
-    const m4=data.models.find(m=>m.model==="MiniMax-M4");
-    if (m4) {
-      await search.fill("minimax-m4");
+    const scored=data.models.filter(m=>m.usage.meter?.source==="scored");
+    for (const m of scored) {
+      await search.fill(m.model.toLowerCase().replace(/^kimi-k/,"kimi-"));
       await expect(rows).toHaveCount(1);
-      await expect(rows.locator(".id b")).toHaveText(m4.model);
-      await expect(rows.locator(".id small")).toContainText("max");
+      await expect(rows.locator(".id b")).toHaveText(m.model);
+      await expect(rows.locator(".id small")).toContainText(m.effort);
       await rows.locator("button").click();
-      await expect(page.locator("#dialog-title")).toHaveText(m4.model);
-      await expect(page.locator("#dialog-body")).toContainText("API 返回 MiniMax-M4");
-      await expect(page.locator("#dialog-body a").first()).toHaveAttribute("href","/"+m4.reportUrl);
+      await expect(page.locator("#dialog-title")).toHaveText(m.model);
+      await expect(page.locator("#dialog-body")).toContainText("API 返回 "+m.observedModels.join("、"));
+      await expect(page.locator("#dialog-body a").first()).toHaveAttribute("href","/"+m.reportUrl);
       await page.keyboard.press("Escape");
-      const scored=data.models.filter(m=>m.usage.meter?.source==="scored").map(m=>m.model);
-      await expect(page.locator("[data-view=scoring]")).toContainText(`${scored.join("、")} 按三轮 ${m4.usage.samples} 份评分样本的接口用量估费`);
+      if (m.usage.meter.cacheSamples) {
+        await expect(page.locator("[data-view=scoring]")).toContainText(`${m.provider} 有 ${m.usage.samples-m.usage.meter.cacheSamples} 份回答未返回缓存明细`);
+      }
+    }
+    if (scored.length) {
+      await expect(page.locator("[data-view=scoring]")).toContainText(`${scored.map(m=>m.model).join("、")} 按三轮 ${data.meta.samplesPerModel} 份评分样本的接口用量估费`);
     }
     const gpt = data.models.filter(m => m.model.startsWith("gpt-"));
     if (gpt.length) {

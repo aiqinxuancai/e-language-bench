@@ -32,7 +32,7 @@ VOCAB_HASHES = {
 # Public standard rates per million uncached input / output tokens.
 PRICE_DATE = "2026-12-15"
 # Later additions keep their own quote date and the same exchange rate.
-MODEL_PRICE_DATES = {"MiniMax-M4": "2026-12-16"}
+MODEL_PRICE_DATES = {"MiniMax-M4": "2026-12-16", "kimi-k3.2-flash": "2026-12-28"}
 # USD/CNY central parity for PRICE_DATE. Keep native list prices in PRICES.
 CNY_PER_USD = 6.7066
 FX_SOURCE = "https://www.xinhuanet.com/20261215/e380a3a2cc304adaac46324a90b024f5/c.html"
@@ -41,6 +41,7 @@ GLM_PRICE = "https://open.bigmodel.cn/pricing"
 GPT_PRICE = "https://developers.openai.com/api/docs/pricing/"
 GEMINI_PRICE = "https://ai.google.dev/gemini-api/docs/pricing"
 MINIMAX_PRICE = "https://platform.minimax.cn/docs/pricing/overview"
+KIMI_PRICE = "https://www.kimi.com/en/blog/kimi-k3-2-flash"
 # Each rate is (uncached input, output including reasoning, cached input).
 PRICES = {
     "deepseek-flash": (
@@ -58,6 +59,7 @@ PRICES = {
     "gemini-4-neon": (GEMMA, "USD", GEMINI_PRICE, [(3, 15, 0.15)]),
     "gemini-4-hydrogen": (GEMMA, "USD", GEMINI_PRICE, [(1.5, 7.5, 0.075)]),
     "MiniMax-M4": (None, "CNY", MINIMAX_PRICE, [(5, 20, 0.30)]),
+    "kimi-k3.2-flash": (None, "USD", KIMI_PRICE, [(0.30, 1.20, 0.006)]),
 }
 
 
@@ -102,6 +104,22 @@ def meter_totals(responses):
         else None
         for key in rows[0]
     }
+    # Keep known hits even when some requests omit the cache breakdown.
+    hits = [r["cachedTokens"] for r in rows if r["cachedTokens"] is not None]
+    if 0 < len(hits) < len(rows):
+        counts["cachedTokens"] = sum(hits)
+        counts["cacheSamples"] = len(hits)
+    writes = []
+    for response, row in zip(responses, rows, strict=True):
+        write = response["usage"].get("cache_write_tokens")
+        if write is not None:
+            misses = row["inputTokens"] - (row["cachedTokens"] or 0)
+            if type(write) is not int or not 0 <= write <= misses:
+                raise ValueError("Invalid cache write count")
+            writes.append(write)
+    if writes:
+        counts["cacheWriteTokens"] = sum(writes)
+        counts["cacheWriteSamples"] = len(writes)
     return {**counts, **latency([r["elapsed_ms"] for r in responses])}
 
 

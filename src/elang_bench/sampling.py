@@ -85,6 +85,13 @@ def usage_counts(raw):
     )
     take("cache_miss_tokens", usage.get("prompt_cache_miss_tokens"))
     take(
+        "cache_write_tokens",
+        detail("prompt_tokens_details", "cache_write_tokens"),
+        detail("input_tokens_details", "cache_write_tokens"),
+        usage.get("cache_write_tokens"),
+        usage.get("cache_creation_input_tokens"),
+    )
+    take(
         "reasoning_tokens",
         detail("output_tokens_details", "reasoning_tokens"),
         detail("completion_tokens_details", "reasoning_tokens"),
@@ -211,13 +218,16 @@ def resolve_route(root: Path, cfg):
     endpoint = route.get("base_url", "")
     key_file = route.get("key_file", "")
     url = urllib.parse.urlsplit(endpoint)
+    # A route can have a dedicated credential even when several routes share a host.
+    route_id = cfg["route"]
     if (
         url.scheme != "https"
         or not url.hostname
         or url.username is not None
         or url.query
         or url.fragment
-        or not re.fullmatch(r"[A-Za-z0-9_-]+-key\.txt", key_file)
+        or not re.fullmatch(r"[A-Za-z0-9_-]+", route_id)
+        or not re.fullmatch(rf"[A-Za-z0-9_-]+-(?:key|{re.escape(route_id)})\.txt", key_file)
         or key_file.lower() in BINDINGS
         or not route.get("provider")
     ):

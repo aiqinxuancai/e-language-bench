@@ -2,10 +2,10 @@
   "meta": {
     "benchmarkVersion": "v3-deep",
     "release": "v3.0-rc",
-    "latestResultAt": "2026-12-16T08:31:53.631045+00:00",
+    "latestResultAt": "2026-12-28T07:18:49.210653+00:00",
     "taskCount": 54,
     "samplesPerModel": 162,
-    "modelCount": 10,
+    "modelCount": 11,
     "verifiedFeatures": 49,
     "featureCount": 60,
     "datasetSha256": "6dce1d889d308a311bf0cfd5d54ffe2924932ef74712e47d022ef00aaaf3823a",
@@ -1074,6 +1074,159 @@
       }
     },
     {
+      "model": "kimi-k3.2-flash",
+      "provider": "Kimi",
+      "effort": "max",
+      "total": 73.67599,
+      "compileRate": 0.76,
+      "passAt1": 0.72222,
+      "error": 0.045574,
+      "contractRate": 0.00617,
+      "divergences": 19,
+      "components": {
+        "functional": 51.25098,
+        "constraints": 14.82353,
+        "engineering": 7.27333
+      },
+      "difficulty": {
+        "L1": 58.58586,
+        "L2": 76.65605,
+        "L3": 78.64809
+      },
+      "observedModels": [
+        "kimi-k3.2-flash"
+      ],
+      "ability": 74.1336,
+      "emptyAnswers": 2,
+      "confirmedTokenLimitedEmpty": 2,
+      "reasons": {
+        "compile": 12,
+        "invalid_json": 1,
+        "pack": 19,
+        "passed": 117,
+        "restricted_command": 4,
+        "wrong_answer": 9
+      },
+      "categories": [
+        {
+          "key": "A",
+          "label": "核心库语义",
+          "score": 72.8976
+        },
+        {
+          "key": "B",
+          "label": "类型与数据",
+          "score": 87.06443
+        },
+        {
+          "key": "C",
+          "label": "算法与流程",
+          "score": 77.33088
+        },
+        {
+          "key": "D",
+          "label": "面向对象",
+          "score": 66.66667
+        },
+        {
+          "key": "E",
+          "label": "多文件工程",
+          "score": 66.66667
+        },
+        {
+          "key": "F",
+          "label": "系统互操作",
+          "score": 67.3268
+        },
+        {
+          "key": "G",
+          "label": "阅读与修复",
+          "score": 88.88889
+        },
+        {
+          "key": "H",
+          "label": "跨语言迁移",
+          "score": 44.81373
+        }
+      ],
+      "reportUrl": "reports/cal-kimi-k3.2-flash/report.md",
+      "rank": 8,
+      "usage": {
+        "samples": 162,
+        "totalMs": 3589841,
+        "medianMs": 14311.5,
+        "p95Ms": 70047,
+        "estimatedInputTokens": 54207,
+        "estimatedVisibleTokens": 29815,
+        "usageSamples": 162,
+        "retriedSamples": 0,
+        "estimatedCost": 0.499886178,
+        "rounds": [
+          {
+            "samples": 54,
+            "totalMs": 1287133,
+            "medianMs": 15967.5,
+            "p95Ms": 79813,
+            "estimatedInputTokens": 18057,
+            "estimatedVisibleTokens": 9765,
+            "usageSamples": 54,
+            "retriedSamples": 0,
+            "estimatedCost": null
+          },
+          {
+            "samples": 54,
+            "totalMs": 1193828,
+            "medianMs": 14109.5,
+            "p95Ms": 79469,
+            "estimatedInputTokens": 18075,
+            "estimatedVisibleTokens": 9835,
+            "usageSamples": 54,
+            "retriedSamples": 0,
+            "estimatedCost": null
+          },
+          {
+            "samples": 54,
+            "totalMs": 1108880,
+            "medianMs": 13749.5,
+            "p95Ms": 44312,
+            "estimatedInputTokens": 18075,
+            "estimatedVisibleTokens": 10215,
+            "usageSamples": 54,
+            "retriedSamples": 0,
+            "estimatedCost": null
+          }
+        ],
+        "calibration": null,
+        "meter": {
+          "inputTokens": 54207,
+          "outputTokens": 407813,
+          "cachedTokens": 19563,
+          "reasoningTokens": 377998,
+          "cacheSamples": 138,
+          "samples": 162,
+          "totalMs": 3589841,
+          "medianMs": 14311.5,
+          "p95Ms": 70047,
+          "source": "scored",
+          "ratePeriod": "standard",
+          "costUsd": 0.499886178
+        },
+        "tokenizer": null,
+        "reportedUsage": null,
+        "currency": "USD",
+        "priceSource": "https://www.kimi.com/en/blog/kimi-k3-2-flash",
+        "priceDate": "2026-12-28",
+        "rates": [
+          {
+            "inputPerMillion": 0.3,
+            "outputPerMillion": 1.2,
+            "cachedPerMillion": 0.006,
+            "estimatedTextCost": 0.0520401
+          }
+        ]
+      }
+    },
+    {
       "model": "glm-5.4",
       "provider": "智谱",
       "effort": "high",
@@ -1150,7 +1303,7 @@
         }
       ],
       "reportUrl": "reports/cal-glm-5.4/report.md",
-      "rank": 8,
+      "rank": 9,
       "usage": {
         "samples": 162,
         "totalMs": 1038528,
@@ -1300,7 +1453,7 @@
         }
       ],
       "reportUrl": "reports/cal-MiniMax-M4/report.md",
-      "rank": 9,
+      "rank": 10,
       "usage": {
         "samples": 162,
         "totalMs": 7496912,
@@ -1453,7 +1606,7 @@
         }
       ],
       "reportUrl": "reports/cal-glm-5.3-flash/report.md",
-      "rank": 10,
+      "rank": 11,
       "usage": {
         "samples": 162,
         "totalMs": 8115728,
